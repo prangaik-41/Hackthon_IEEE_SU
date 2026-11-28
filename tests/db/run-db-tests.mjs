@@ -412,6 +412,16 @@ async function main() {
     }
   });
 
+  await test("Three competition rounds (Online → PPT Submission → Offline) and public previous events", async () => {
+    const r = await asUser("anon", "select round_no, mode from public.competition_rounds where is_active order by sort_order");
+    assert(r.rows.map((x) => `${x.round_no}:${x.mode}`).join(",") === "1:online,2:submission,3:offline", JSON.stringify(r.rows));
+    const ev = await asUser("anon", "select count(*)::int n from public.past_events");
+    assert(ev.rows[0].n === 7, `events ${ev.rows[0].n}`);
+    await expectError(asUser(m2, "insert into public.past_events (slug, title) values ('x-event', 'X')"), /row-level security|permission denied/);
+    const stage = await asUser("anon", "select current_stage from public.event_settings");
+    assert(stage.rows[0].current_stage === 0, "stage");
+  });
+
   console.log(results.join("\n"));
   console.log(`\n${passed} passed, ${failed} failed`);
   process.exit(failed ? 1 : 0);

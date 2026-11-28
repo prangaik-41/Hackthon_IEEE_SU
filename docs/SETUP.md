@@ -19,7 +19,7 @@ Apply the migrations **in order** to your Supabase project. Either:
 
 - **Supabase CLI:** `npx supabase link --project-ref <ref>` then `npx supabase db push`, or
 - **SQL editor:** paste and run each file in `supabase/migrations/` from `…000001_schema.sql` to
-  `…000006_admin_helpers.sql`.
+  `…000007_rounds_events_theme.sql` (three rounds, stage tracker, previous events, social links).
 
 The seed migration creates the settings row, the 9 process steps, timeline milestones (without dates),
 two rounds, the suggested evaluation criteria and weights, FAQ entries and email templates. No dates,
@@ -53,8 +53,10 @@ Administrator, Verification Officer and Jury roles to other accounts (they must 
    then tick *Registration unlocked*.
 2. **Categories:** add and activate the official themes.
 3. **Rounds & Criteria:** confirm weights/max scores and tie-break order.
-4. **Timeline, Process & FAQ:** review public content.
-5. **Email templates:** adjust wording if desired.
+4. **Timeline, Process & FAQ:** review public content; set dates on the three rounds in *Rounds & Criteria*.
+5. **Previous Events:** add new branch events. Put photos in `public/events/` (then redeploy) or use https image URLs (e.g. upload to the `public-assets` bucket). Instagram does not allow automated photo import, so Instagram photos must be added this way.
+6. **Current competition stage:** move the homepage tracker (Registration → Round 1 → Round 2 → Round 3 → Results) in Event settings as the competition progresses.
+7. **Email templates:** adjust wording if desired.
 
 ## 6. Run
 ```bash

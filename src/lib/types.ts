@@ -54,6 +54,7 @@ export interface EventSettings {
   social_links: Record<string, string>;
   signatory_name: string | null;
   signatory_title: string | null;
+  current_stage: number;
   updated_at: string;
 }
 
@@ -226,6 +227,9 @@ export interface Criterion {
 
 export interface Round {
   id: string;
+  round_no: number | null;
+  mode: "online" | "submission" | "offline" | null;
+  venue: string | null;
   name: string;
   description: string | null;
   sort_order: number;
@@ -270,6 +274,26 @@ export interface TeamMemberView {
   email: string;
   profile: Profile | null;
   verification: Verification | null;
+}
+
+export interface PastEvent {
+  id: string;
+  slug: string;
+  title: string;
+  event_date: string | null;
+  date_label: string | null;
+  category: string | null;
+  mode: string | null;
+  venue: string | null;
+  summary: string;
+  highlights: string | null;
+  guests: string | null;
+  cover_image: string | null;
+  gallery: string[];
+  source_url: string | null;
+  is_featured: boolean;
+  is_active: boolean;
+  sort_order: number;
 }
 
 export type ActionResult<T = unknown> = { ok: true; message?: string; data?: T } | { ok: false; error: string };

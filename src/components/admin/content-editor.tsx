@@ -25,6 +25,10 @@ function FieldInput({ f, row, prefix, uuidOptions }: { f: FieldDef; row?: Row; p
         </Select>
       ) : f.type === "datetime" ? (
         <Input id={id} name={f.name} type="datetime-local" defaultValue={toLocalInput(value as string)} />
+      ) : f.type === "date" ? (
+        <Input id={id} name={f.name} type="date" defaultValue={(value as string) ?? ""} />
+      ) : f.type === "list" ? (
+        <Textarea id={id} name={f.name} rows={3} defaultValue={Array.isArray(value) ? value.join(",\n") : ""} />
       ) : (
         <Input id={id} name={f.name} type={f.type === "int" || f.type === "number" ? "number" : "text"} step={f.type === "number" ? "0.01" : undefined} defaultValue={(value as string | number | undefined) ?? ""} required={f.required} />
       )}

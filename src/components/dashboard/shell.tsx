@@ -6,14 +6,14 @@ import { useEffect, useState } from "react";
 import {
   Bell, LayoutDashboard, Users, ShieldCheck, ClipboardList, Upload, CalendarDays, Megaphone, Trophy, Award, UserCircle,
   LifeBuoy, Menu, X, LogOut, BarChart3, Settings, FolderKanban, Scale, FileDown, ScrollText, Mail, UserCog, Layers,
-  ListOrdered, Home, Gavel, type LucideIcon,
+  ListOrdered, Home, Gavel, Images, type LucideIcon,
 } from "lucide-react";
 import { BrandMark } from "@/components/site/logos";
 import { cn, initials } from "@/lib/utils";
 
 const ICONS: Record<string, LucideIcon> = {
   LayoutDashboard, Users, ShieldCheck, ClipboardList, Upload, CalendarDays, Megaphone, Trophy, Award, UserCircle, LifeBuoy,
-  Bell, BarChart3, Settings, FolderKanban, Scale, FileDown, ScrollText, Mail, UserCog, Layers, ListOrdered, Home, Gavel,
+  Bell, BarChart3, Settings, FolderKanban, Scale, FileDown, ScrollText, Mail, UserCog, Layers, ListOrdered, Home, Gavel, Images,
 };
 
 export type NavItem = { href: string; label: string; icon: string; exact?: boolean; group?: string };
@@ -38,7 +38,7 @@ export function DashboardShell({
   const sidebar = (
     <nav aria-label={`${title} navigation`} className="flex h-full flex-col">
       <div className="flex h-16 items-center px-5"><Link href="/" aria-label="Public website"><BrandMark /></Link></div>
-      <p className="px-5 pt-2 pb-3 text-[11px] font-semibold tracking-[0.2em] text-cyan uppercase">{title}</p>
+      <p className="px-5 pt-2 pb-3 text-[11px] font-semibold tracking-[0.2em] text-flame uppercase">{title}</p>
       <div className="flex-1 space-y-5 overflow-y-auto px-3 pb-6">
         {groups.map(({ group, items }) => (
           <div key={group}>
@@ -52,7 +52,7 @@ export function DashboardShell({
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={cn("flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition", active ? "bg-electric text-white shadow-lg shadow-electric/30" : "text-slate-300 hover:bg-white/5 hover:text-white")}
+                      className={cn("flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition", active ? "bg-flame text-navy-950 shadow-lg shadow-accent/30" : "text-slate-300 hover:bg-white/5 hover:text-white")}
                     >
                       <Icon className="size-4.5 shrink-0" aria-hidden />
                       {item.label}
@@ -84,7 +84,7 @@ export function DashboardShell({
   return (
     <div className="min-h-screen bg-light">
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-68 bg-navy lg:block">
-        <div className="bg-grid pointer-events-none absolute inset-0 opacity-50" aria-hidden />
+        <div className="bg-diamond pointer-events-none absolute inset-0" aria-hidden />
         <div className="relative h-full">{sidebar}</div>
       </aside>
       {open ? (

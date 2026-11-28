@@ -1,5 +1,5 @@
 // Field definitions shared by the generic admin content editor (UI) and its server action (validation).
-export type FieldType = "text" | "textarea" | "int" | "number" | "bool" | "datetime" | "select" | "uuid";
+export type FieldType = "text" | "textarea" | "int" | "number" | "bool" | "datetime" | "date" | "list" | "select" | "uuid";
 export type FieldDef = { name: string; label: string; type: FieldType; required?: boolean; options?: { value: string; label: string }[]; hint?: string; wide?: boolean };
 export type TableDef = { table: string; title: string; order: string; labelField: string; fields: FieldDef[] };
 
@@ -60,6 +60,9 @@ export const CONTENT_TABLES: Record<string, TableDef> = {
     table: "competition_rounds", title: "Competition rounds", order: "sort_order", labelField: "name",
     fields: [
       { name: "name", label: "Name", type: "text", required: true },
+      { name: "round_no", label: "Round number", type: "int", required: true },
+      { name: "mode", label: "Mode", type: "select", required: true, options: [{ value: "online", label: "Online" }, { value: "submission", label: "Submission (PPT)" }, { value: "offline", label: "Offline (on campus)" }] },
+      { name: "venue", label: "Venue / platform", type: "text" },
       { name: "sort_order", label: "Order", type: "int" },
       { name: "starts_at", label: "Starts (IST)", type: "datetime" },
       { name: "ends_at", label: "Ends (IST)", type: "datetime" },
@@ -77,6 +80,27 @@ export const CONTENT_TABLES: Record<string, TableDef> = {
       { name: "round_id", label: "Round", type: "uuid", hint: "Empty = applies to all rounds" },
       { name: "description", label: "Description", type: "textarea", wide: true },
       { name: "is_active", label: "Active", type: "bool" },
+    ],
+  },
+  past_events: {
+    table: "past_events", title: "Previous events", order: "sort_order", labelField: "title",
+    fields: [
+      { name: "title", label: "Event title", type: "text", required: true, wide: true },
+      { name: "slug", label: "URL slug", type: "text", required: true, hint: "lowercase-with-hyphens" },
+      { name: "sort_order", label: "Order", type: "int" },
+      { name: "event_date", label: "Event date", type: "date" },
+      { name: "date_label", label: "Date label", type: "text", hint: "Shown instead of the date, e.g. 'July 2026'" },
+      { name: "category", label: "Category", type: "text", hint: "e.g. Expert Talk, Competition, Celebration" },
+      { name: "mode", label: "Mode", type: "select", options: [{ value: "Offline", label: "Offline" }, { value: "Online", label: "Online" }, { value: "Hybrid", label: "Hybrid" }] },
+      { name: "venue", label: "Venue", type: "text", wide: true },
+      { name: "summary", label: "Summary", type: "textarea", required: true, wide: true },
+      { name: "highlights", label: "Highlights (one per line)", type: "textarea", wide: true },
+      { name: "guests", label: "Guests & dignitaries", type: "textarea", wide: true },
+      { name: "cover_image", label: "Cover image URL or /events/… path", type: "text", wide: true },
+      { name: "gallery", label: "Gallery images (comma-separated URLs or /events/… paths)", type: "list", wide: true },
+      { name: "source_url", label: "LinkedIn / Instagram post URL", type: "text", wide: true },
+      { name: "is_featured", label: "Featured in homepage slider", type: "bool" },
+      { name: "is_active", label: "Visible", type: "bool" },
     ],
   },
   announcements: {

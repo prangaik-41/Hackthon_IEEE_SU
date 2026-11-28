@@ -87,3 +87,6 @@ export const FILE_KINDS = {
 
 export const STAFF_ROLES: AppRole[] = ["super_admin", "competition_admin", "verification_officer"];
 export const ADMIN_ROLES: AppRole[] = ["super_admin", "competition_admin"];
+
+/** Homepage competition track: index = event_settings.current_stage. */
+export const STAGES = ["Registration", "Round 1 · Online", "Round 2 · PPT Submission", "Round 3 · Offline", "Results"];

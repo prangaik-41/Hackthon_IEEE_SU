@@ -85,7 +85,7 @@ export async function reviewDocumentAction(_: ActionResult | null, f: FormData) 
 const TEXT_SETTINGS = ["event_title", "tagline", "event_description", "organizer", "affiliation", "about_text", "eligibility_text", "rules_text", "prizes_text", "venue", "contact_email", "contact_phone", "contact_address", "signatory_name", "signatory_title", "team_id_prefix", "submission_id_prefix", "certificate_id_prefix"];
 const DATE_SETTINGS = ["event_date", "event_end_date", "registration_opens_at", "registration_closes_at", "member_change_deadline", "verification_deadline", "project_submission_deadline"];
 const BOOL_SETTINGS = ["registration_open", "require_institutional_verification", "leader_only_project_submission", "require_team_approval_for_project", "allow_resubmission", "jury_can_view_team_details", "jury_can_view_other_scores"];
-const INT_SETTINGS = ["edition_year", "invitation_expiry_days", "max_id_document_mb", "max_project_file_mb"];
+const INT_SETTINGS = ["edition_year", "invitation_expiry_days", "max_id_document_mb", "max_project_file_mb", "current_stage"];
 
 export async function updateSettingsAction(_: ActionResult | null, f: FormData): Promise<ActionResult> {
   try {
@@ -138,6 +138,8 @@ export async function saveContentAction(_: ActionResult | null, f: FormData): Pr
         case "number": row[field.name] = raw ? Number(raw) : null; break;
         case "datetime": row[field.name] = fromLocalInput(raw); break;
         case "uuid": row[field.name] = /^[0-9a-f-]{36}$/.test(raw) ? raw : null; break;
+        case "date": row[field.name] = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : null; break;
+        case "list": row[field.name] = raw.split(/[,\n]/).map((v) => v.trim()).filter(Boolean).slice(0, 30); break;
         default: row[field.name] = raw || null;
       }
       if ((field.type === "int" || field.type === "number") && raw && Number.isNaN(Number(raw))) return { ok: false, error: `${field.label} must be a number.` };
@@ -145,6 +147,12 @@ export async function saveContentAction(_: ActionResult | null, f: FormData): Pr
     if (def.table === "competition_categories") {
       row.slug = String(row.slug ?? "").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "");
       if (row.image_url && !/^https:\/\//.test(String(row.image_url))) return { ok: false, error: "Image URL must start with https://" };
+    }
+    if (def.table === "past_events") {
+      row.slug = String(row.slug ?? "").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "");
+      const images = [row.cover_image, ...((row.gallery as string[]) ?? [])].filter(Boolean) as string[];
+      if (images.some((u) => !/^(https:\/\/|\/events\/)/.test(u))) return { ok: false, error: "Images must be https:// URLs or /events/… paths." };
+      if (row.source_url && !/^https:\/\//.test(String(row.source_url))) return { ok: false, error: "The post URL must start with https://" };
     }
     if (def.table === "announcements") {
       if (!row.publish_at) row.publish_at = new Date().toISOString();

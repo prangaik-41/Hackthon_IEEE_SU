@@ -1,5 +1,5 @@
 import { PageHero, Section, SectionHeading } from "@/components/site/section";
-import { ProcessSection, CriteriaSection, CtaSection } from "@/components/site/home-sections";
+import { ProcessSection, CriteriaSection, CtaSection, RoundsSection } from "@/components/site/home-sections";
 import { getCriteria, getProcessSteps, getRounds, getSettings } from "@/lib/data";
 import { FILE_KINDS } from "@/lib/constants";
 import { formatDateTime } from "@/lib/utils";
@@ -45,18 +45,10 @@ export default async function CompetitionPage() {
               </ul>
               <p className="mt-3 text-xs text-muted">Maximum file size: {settings.max_project_file_mb} MB per file. Project submission deadline: {formatDateTime(settings.project_submission_deadline)}.</p>
             </div>
-            <div className="rounded-2xl border border-line bg-white p-6">
-              <h3 className="text-lg font-semibold">Rounds</h3>
-              <ol className="mt-3 space-y-3 text-sm">
-                {rounds.filter((r) => r.is_active).map((r, i) => (
-                  <li key={r.id}><span className="font-semibold text-ink">{i + 1}. {r.name}</span>{r.description ? <p className="text-muted">{r.description}</p> : null}</li>
-                ))}
-                {rounds.length === 0 ? <li className="text-muted">Rounds will be announced.</li> : null}
-              </ol>
-            </div>
           </div>
         </div>
       </Section>
+      <RoundsSection rounds={rounds} currentStage={settings.current_stage ?? 0} />
       <ProcessSection steps={steps} />
       <CriteriaSection criteria={criteria} />
       <CtaSection />

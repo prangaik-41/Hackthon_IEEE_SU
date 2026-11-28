@@ -1,50 +1,76 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
-  ArrowRight, BadgeCheck, CalendarDays, Crown, FlaskConical, Lightbulb, MapPin, Presentation, Rocket, Scale,
-  ShieldCheck, Target, Users, Wrench, Megaphone, ChevronDown, Sparkles,
+  ArrowRight, BadgeCheck, Building2, CalendarDays, ChevronDown, Crown, FlaskConical, Globe2, Lightbulb, MapPin, Megaphone,
+  Presentation, Rocket, Scale, ShieldCheck, Sparkles, Target, Users, Wrench,
 } from "lucide-react";
 import { Section, SectionHeading } from "./section";
 import { Reveal } from "./motion";
-import { TechVisual } from "./tech-visual";
 import { Countdown } from "./countdown";
-import { PartnerLogos } from "./logos";
+import { HeroBackdrop } from "./hero-backdrop";
+import { CompetitionTrack, type TrackStage } from "./competition-track";
+import { EventsCarousel } from "./events-carousel";
+import { PhotoMarquee } from "./photo-marquee";
 import { DynamicIcon } from "@/components/icon";
+import { LinkedInIcon, InstagramIcon } from "@/components/brand-icons";
 import { buttonClass } from "@/components/ui/button";
 import { formatDate, formatDateTime, cn } from "@/lib/utils";
-import type { Announcement, Category, Criterion, EventSettings, Faq, ProcessStep, TimelineEvent } from "@/lib/types";
+import type { Announcement, Category, Criterion, EventSettings, Faq, PastEvent, ProcessStep, Round, TimelineEvent } from "@/lib/types";
 
-export function HeroSection({ settings, registration }: { settings: EventSettings; registration: { open: boolean; label: string } }) {
+// ---------------------------------------------------------------------------
+// Hero
+// ---------------------------------------------------------------------------
+function shortDate(v: string | null | undefined) {
+  return v ? formatDate(v) : "Dates TBA";
+}
+
+export function buildTrack(settings: EventSettings, rounds: Round[]): TrackStage[] {
+  const byNo = (n: number) => rounds.find((r) => r.round_no === n);
+  const r1 = byNo(1), r2 = byNo(2), r3 = byNo(3);
+  return [
+    { label: "Registration", sub: "Team & verification", date: settings.registration_closes_at ? `Closes ${formatDate(settings.registration_closes_at)}` : "Dates TBA" },
+    { label: "Round 1", sub: "Online round", date: shortDate(r1?.starts_at) },
+    { label: "Round 2", sub: "PPT submission", date: r2?.ends_at ? `Due ${formatDate(r2.ends_at)}` : settings.project_submission_deadline ? `Due ${formatDate(settings.project_submission_deadline)}` : "Dates TBA" },
+    { label: "Round 3", sub: "Offline · on campus", date: shortDate(r3?.starts_at ?? settings.event_date) },
+    { label: "Results", sub: "Winners announced", date: settings.results_published ? "Published" : "After Round 3" },
+  ];
+}
+
+export function HeroSection({ settings, registration, events, rounds }: { settings: EventSettings; registration: { open: boolean; label: string }; events: PastEvent[]; rounds: Round[] }) {
   const showCountdown = settings.event_date && new Date(settings.event_date).getTime() > Date.now();
+  const backdrop = events.flatMap((e) => (e.cover_image ? [{ src: e.cover_image, alt: e.title }] : [])).slice(0, 6);
   return (
-    <section className="relative isolate min-h-[100svh] overflow-hidden bg-navy pt-28 text-white sm:pt-32">
-      <div className="bg-grid animate-grid-pan pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,black_40%,transparent_80%)]" aria-hidden />
-      <div className="pointer-events-none absolute -top-48 -left-40 size-[620px] rounded-full bg-electric/30 blur-[120px]" aria-hidden />
-      <div className="pointer-events-none absolute right-[-10%] bottom-[-20%] size-[520px] rounded-full bg-cyan/15 blur-[120px]" aria-hidden />
-      <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 pb-20 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
-        <Reveal>
+    <section className="relative isolate overflow-hidden bg-navy-950 pt-32 text-white sm:pt-36">
+      <HeroBackdrop images={backdrop} />
+      <div className="relative mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
+        <Reveal className="max-w-4xl">
           <div className="mb-6 flex flex-wrap items-center gap-2">
-            <span className={cn("inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold", registration.open ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-300" : "border-white/15 bg-white/5 text-slate-300")}>
+            <span className={cn("inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold backdrop-blur", registration.open ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-300" : "border-white/20 bg-white/5 text-slate-200")}>
               <span className={cn("size-2 rounded-full", registration.open ? "animate-pulse bg-emerald-400" : "bg-slate-400")} />
               {registration.label}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan/30 bg-cyan/10 px-3 py-1 text-xs font-semibold text-cyan">
-              <Sparkles className="size-3.5" /> {settings.affiliation}
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-flame/40 bg-flame/10 px-3 py-1 text-xs font-semibold text-flame backdrop-blur">
+              <Sparkles className="size-3.5" /> {settings.organizer} · {settings.affiliation}
             </span>
           </div>
-          <h1 className="text-[2.6rem] leading-[1.02] font-bold sm:text-6xl lg:text-7xl">
+          <h1 className="text-[2.2rem] leading-[1.04] font-extrabold sm:text-6xl lg:text-[4.25rem]">
             PROJECT EXHIBITION
-            <span className="block text-gradient">&amp; INNOVATION PITCH</span>
+            <span className="text-flame block">&amp; INNOVATION PITCH</span>
           </h1>
-          <p className="mt-5 font-display text-xl font-medium text-cyan sm:text-2xl">“{settings.tagline.replace(/^"|"$/g, "")}”</p>
-          <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">{settings.event_description}</p>
-          <dl className="mt-7 grid max-w-xl gap-3 text-sm sm:grid-cols-2">
-            <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3">
-              <CalendarDays className="mt-0.5 size-5 text-cyan" aria-hidden />
-              <div><dt className="text-xs text-slate-400">Event date</dt><dd className="font-semibold">{settings.event_date ? formatDate(settings.event_date) : "To be announced"}</dd></div>
+          <p className="mt-5 font-display text-lg font-semibold text-cyan sm:text-2xl">“{settings.tagline.replace(/^"|"$/g, "")}”</p>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">{settings.event_description}</p>
+          <dl className="mt-7 flex flex-wrap gap-3 text-sm">
+            <div className="glass flex items-center gap-3 rounded-2xl px-4 py-3">
+              <CalendarDays className="size-5 text-flame" aria-hidden />
+              <div><dt className="text-[11px] tracking-wide text-slate-400 uppercase">Event date</dt><dd className="font-semibold">{settings.event_date ? formatDate(settings.event_date) : "To be announced"}</dd></div>
             </div>
-            <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3">
-              <MapPin className="mt-0.5 size-5 text-cyan" aria-hidden />
-              <div><dt className="text-xs text-slate-400">Venue</dt><dd className="font-semibold">{settings.venue || "To be announced"}</dd></div>
+            <div className="glass flex items-center gap-3 rounded-2xl px-4 py-3">
+              <MapPin className="size-5 text-flame" aria-hidden />
+              <div><dt className="text-[11px] tracking-wide text-slate-400 uppercase">Venue</dt><dd className="font-semibold">{settings.venue || "To be announced"}</dd></div>
+            </div>
+            <div className="glass flex items-center gap-3 rounded-2xl px-4 py-3">
+              <Users className="size-5 text-flame" aria-hidden />
+              <div><dt className="text-[11px] tracking-wide text-slate-400 uppercase">Format</dt><dd className="font-semibold">Teams of 4 · 3 rounds</dd></div>
             </div>
           </dl>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -52,17 +78,18 @@ export function HeroSection({ settings, registration }: { settings: EventSetting
             <Link href="/competition" className={buttonClass("light", "lg")}>EXPLORE THE COMPETITION</Link>
           </div>
           {showCountdown ? <div className="mt-8"><Countdown target={settings.event_date!} label="Event begins in" /></div> : null}
-          <div className="mt-10 border-t border-white/10 pt-6">
-            <p className="mb-3 text-xs tracking-wide text-slate-400">Organized by the <span className="font-semibold text-white">{settings.organizer}</span> under <span className="font-semibold text-white">{settings.affiliation}</span></p>
-            <PartnerLogos />
-          </div>
         </Reveal>
-        <div className="hidden lg:block"><TechVisual /></div>
+        <Reveal delay={0.15} className="mt-12 sm:mt-16">
+          <CompetitionTrack stages={buildTrack(settings, rounds)} current={settings.current_stage ?? 0} />
+        </Reveal>
       </div>
     </section>
   );
 }
 
+// ---------------------------------------------------------------------------
+// About
+// ---------------------------------------------------------------------------
 const PILLARS = [
   { icon: Lightbulb, title: "Engineering Innovation", text: "Original engineering ideas that move beyond textbooks into working systems." },
   { icon: FlaskConical, title: "Research and Development", text: "Evidence-driven design, experimentation and technical rigour." },
@@ -71,23 +98,32 @@ const PILLARS = [
   { icon: Target, title: "Real-World Problem Solving", text: "Solutions anchored in genuine social and industrial needs." },
 ];
 
-export function IntroSection({ settings }: { settings: EventSettings }) {
+export function IntroSection({ settings, photo }: { settings: EventSettings; photo?: string | null }) {
   return (
-    <Section id="about">
-      <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
-        <SectionHeading
-          eyebrow="About the competition"
-          title={<>A launchpad for student-built <span className="text-electric">engineering impact</span></>}
-          description={settings.about_text || `The ${settings.event_title} gives student innovators a professional stage to present engineering projects, demonstrate prototypes and pitch technologies to an expert jury — organized by the ${settings.organizer} under ${settings.affiliation}.`}
-        />
+    <Section id="about" className="bg-diamond-light">
+      <div className="grid items-start gap-12 lg:grid-cols-[0.95fr_1.05fr]">
+        <div>
+          <SectionHeading
+            eyebrow="About the competition"
+            title={<>A launchpad for student-built <span className="text-electric">engineering impact</span></>}
+            description={settings.about_text || `The ${settings.event_title} gives student innovators a professional stage to present engineering projects, demonstrate prototypes and pitch technologies to an expert jury — organized by the ${settings.organizer} under ${settings.affiliation}.`}
+          />
+          {photo ? (
+            <Reveal className="relative hidden aspect-[4/3] overflow-hidden rounded-3xl shadow-xl lg:block">
+              <Image src={photo} alt="Students at an IEEE Student Branch, Sanjivani University event" fill sizes="45vw" className="object-cover" />
+              <div className="absolute inset-0 bg-gradient-to-t from-navy/80 to-transparent" />
+              <p className="absolute bottom-4 left-5 right-5 text-sm font-semibold text-white">IEEE Student Branch, Sanjivani University — Advancing Technology for Humanity</p>
+            </Reveal>
+          ) : null}
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           {PILLARS.map((p, i) => (
             <Reveal key={p.title} delay={i * 0.06} className={cn(i === 4 && "sm:col-span-2")}>
               <div className="card-hover group h-full rounded-2xl border border-line bg-white p-5">
-                <span className="mb-4 grid size-11 place-items-center rounded-xl bg-gradient-to-br from-electric to-cyan text-white shadow-lg shadow-electric/25">
+                <span className="mb-4 grid size-11 place-items-center rounded-xl bg-ieee text-white shadow-lg shadow-electric/25 transition group-hover:bg-flame group-hover:text-navy-950">
                   <p.icon className="size-5" />
                 </span>
-                <p className="font-mono text-xs text-muted">0{i + 1}</p>
+                <p className="font-display text-xs font-bold text-accent">0{i + 1}</p>
                 <h3 className="mt-1 text-lg font-semibold text-ink">{p.title}</h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-muted">{p.text}</p>
               </div>
@@ -99,6 +135,82 @@ export function IntroSection({ settings }: { settings: EventSettings }) {
   );
 }
 
+// ---------------------------------------------------------------------------
+// Three rounds
+// ---------------------------------------------------------------------------
+const MODE_META = {
+  online: { icon: Globe2, badge: "Online", tone: "from-cyan/25" },
+  submission: { icon: Presentation, badge: "PPT submission", tone: "from-electric/30" },
+  offline: { icon: Building2, badge: "Offline · on campus", tone: "from-flame/25" },
+} as const;
+
+export function RoundsSection({ rounds, currentStage }: { rounds: Round[]; currentStage: number }) {
+  const list = rounds.filter((r) => r.is_active).sort((a, b) => (a.round_no ?? a.sort_order) - (b.round_no ?? b.sort_order)).slice(0, 3);
+  return (
+    <Section dark id="rounds">
+      <SectionHeading dark eyebrow="Competition format" title={<>Three rounds. <span className="text-flame">One stage.</span></>} description="Every verified four-member team progresses through an online round, a presentation submission and an offline finale at Sanjivani University." />
+      <div className="relative grid gap-5 md:grid-cols-3">
+        {list.map((r, i) => {
+          const meta = MODE_META[r.mode ?? "online"];
+          const no = r.round_no ?? i + 1;
+          const state = currentStage > no ? "Completed" : currentStage === no ? "Live now" : "Upcoming";
+          return (
+            <Reveal key={r.id} delay={i * 0.1}>
+              <article className={cn("relative h-full overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b to-transparent p-6", meta.tone)}>
+                <div className="flex items-start justify-between">
+                  <span className="relative grid size-14 place-items-center rounded-2xl bg-navy-950 ring-1 ring-white/15">
+                    <meta.icon className="size-6 text-flame" />
+                  </span>
+                  <span className={cn("rounded-full px-3 py-1 text-[11px] font-bold tracking-wide uppercase", state === "Live now" ? "bg-flame text-navy-950" : state === "Completed" ? "bg-emerald-400/15 text-emerald-300" : "bg-white/10 text-slate-300")}>{state}</span>
+                </div>
+                <span className="pointer-events-none absolute -right-2 -bottom-6 font-display text-[8rem] leading-none font-extrabold text-white/[0.05]" aria-hidden>0{no}</span>
+                <h3 className="mt-6 text-xl font-bold">{r.name.replace(/^Round \d+\s*[—-]\s*/, "")}</h3>
+                <p className="mt-1 text-xs font-semibold tracking-wide text-flame uppercase">Round {no} · {meta.badge}</p>
+                {r.description ? <p className="mt-3 text-sm leading-relaxed text-slate-300">{r.description}</p> : null}
+                <dl className="mt-5 space-y-1.5 border-t border-white/10 pt-4 text-sm">
+                  <div className="flex justify-between gap-3"><dt className="text-slate-400">When</dt><dd className="text-right font-medium">{r.starts_at ? formatDateTime(r.starts_at) : "To be announced"}{r.ends_at ? ` – ${formatDateTime(r.ends_at)}` : ""}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-slate-400">Where</dt><dd className="text-right font-medium">{r.venue ?? "—"}</dd></div>
+                </dl>
+              </article>
+            </Reveal>
+          );
+        })}
+      </div>
+    </Section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Previous events
+// ---------------------------------------------------------------------------
+export function PastEventsSection({ events, social }: { events: PastEvent[]; social: Record<string, string> }) {
+  if (!events.length) return null;
+  const featured = events.filter((e) => e.is_featured);
+  const photos = events.flatMap((e) => e.gallery.map((src) => ({ src, alt: e.title })));
+  return (
+    <section id="events" className="relative overflow-hidden bg-navy-950 py-20 text-white sm:py-24">
+      <div className="bg-diamond pointer-events-none absolute inset-0" aria-hidden />
+      <div className="pointer-events-none absolute -top-40 -right-40 size-[520px] rounded-full bg-flame/10 blur-[120px]" aria-hidden />
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
+          <SectionHeading dark eyebrow="IEEE SB Sanjivani University" title={<>Our previous <span className="text-flame">events</span></>} description="Talks, competitions and celebrations organized by the IEEE Student Branch — the community behind this competition." />
+          <div className="flex gap-2 pb-12">
+            <Link href="/events" className={buttonClass("light", "sm")}>All events</Link>
+            {social.linkedin ? <a href={social.linkedin} target="_blank" rel="noopener noreferrer" className={buttonClass("light", "sm")}><LinkedInIcon className="size-4" /> LinkedIn</a> : null}
+          </div>
+        </div>
+        <EventsCarousel events={featured.length >= 3 ? featured : events} />
+      </div>
+      <div className="relative mt-14">
+        <PhotoMarquee photos={photos} />
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Highlights
+// ---------------------------------------------------------------------------
 const HIGHLIGHTS = [
   { icon: Users, title: "Four innovators per team", text: "Every team has exactly four verified student innovators." },
   { icon: Crown, title: "One designated team leader", text: "The team creator leads, invites members and submits the project." },
@@ -110,24 +222,24 @@ const HIGHLIGHTS = [
 
 export function HighlightsSection({ settings }: { settings: EventSettings }) {
   return (
-    <Section dark id="highlights">
-      <SectionHeading dark eyebrow="Competition highlights" title="Built like a national innovation challenge" description="A verified, transparent and professionally evaluated competition workflow from registration to results." />
+    <Section id="highlights" className="bg-diamond-light">
+      <SectionHeading eyebrow="Competition highlights" title="Built like a national innovation challenge" description="A verified, transparent and professionally evaluated competition workflow from registration to results." />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {HIGHLIGHTS.map((h, i) => (
           <Reveal key={h.title} delay={i * 0.05}>
-            <div className="group relative h-full overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-cyan/40 hover:bg-white/[0.06]">
-              <div className="absolute -top-12 -right-12 size-32 rounded-full bg-electric/20 blur-2xl transition group-hover:bg-cyan/25" aria-hidden />
-              <h.icon className="relative size-7 text-cyan" aria-hidden />
-              <h3 className="relative mt-4 text-lg font-semibold">{h.title}</h3>
-              <p className="relative mt-1.5 text-sm leading-relaxed text-slate-400">{h.text}</p>
+            <div className="card-hover group relative h-full overflow-hidden rounded-2xl border border-line bg-white p-6">
+              <span className="absolute top-0 left-0 h-1 w-0 bg-flame transition-all duration-500 group-hover:w-full" aria-hidden />
+              <h.icon className="size-7 text-electric transition group-hover:text-accent" aria-hidden />
+              <h3 className="mt-4 text-lg font-semibold text-ink">{h.title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">{h.text}</p>
             </div>
           </Reveal>
         ))}
       </div>
       <Reveal className="mt-6">
-        <div className="flex flex-col gap-2 rounded-2xl border border-accent/30 bg-accent/10 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-2xl bg-navy p-5 text-white sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-sm font-semibold text-accent">Prizes, recognitions &amp; benefits</p>
+            <p className="text-sm font-semibold text-flame">Prizes, recognitions &amp; benefits</p>
             <p className="text-sm text-slate-300">{settings.prizes_text || "Official awards and recognitions will be announced by the organizing committee."}</p>
           </div>
           <Link href="/announcements" className={buttonClass("light", "sm")}>View announcements</Link>
@@ -137,18 +249,21 @@ export function HighlightsSection({ settings }: { settings: EventSettings }) {
   );
 }
 
+// ---------------------------------------------------------------------------
+// Categories
+// ---------------------------------------------------------------------------
 export function CategoriesSection({ categories, detailed = false }: { categories: Category[]; detailed?: boolean }) {
   return (
     <Section id="categories">
       <SectionHeading eyebrow="Themes / Categories" title="Competition categories" description="Choose the category that best represents your project. Each category lists its eligibility, project and submission requirements." />
       {categories.length === 0 ? (
         <Reveal>
-          <div className="relative overflow-hidden rounded-3xl border border-dashed border-electric/40 bg-white p-10 text-center sm:p-14">
-            <div className="bg-grid-light pointer-events-none absolute inset-0" aria-hidden />
-            <Sparkles className="relative mx-auto size-10 text-electric" />
-            <h3 className="relative mt-4 font-display text-2xl font-bold text-ink">Categories will be announced soon</h3>
-            <p className="relative mx-auto mt-2 max-w-lg text-muted">The organizing committee is finalizing the competition themes. Create your account now — you will be notified as soon as categories are published.</p>
-            <Link href="/register" className={cn(buttonClass("primary", "md"), "relative mt-6")}>Create your account</Link>
+          <div className="relative overflow-hidden rounded-3xl bg-ieee p-10 text-center text-white sm:p-14">
+            <div className="bg-diamond pointer-events-none absolute inset-0" aria-hidden />
+            <Sparkles className="relative mx-auto size-10 text-flame" />
+            <h3 className="relative mt-4 font-display text-2xl font-bold">Categories will be announced soon</h3>
+            <p className="relative mx-auto mt-2 max-w-lg text-slate-200">The organizing committee is finalizing the competition themes. Create your account now — you will be notified as soon as categories are published.</p>
+            <Link href="/register" className={cn(buttonClass("accent", "md"), "relative mt-6")}>Create your account</Link>
           </div>
         </Reveal>
       ) : (
@@ -160,7 +275,7 @@ export function CategoriesSection({ categories, detailed = false }: { categories
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={c.image_url} alt="" className="mb-4 h-36 w-full rounded-xl object-cover" />
                 ) : null}
-                <span className="grid size-12 place-items-center rounded-xl bg-electric/10 text-electric"><DynamicIcon name={c.icon} className="size-6" /></span>
+                <span className="grid size-12 place-items-center rounded-xl bg-flame/15 text-accent"><DynamicIcon name={c.icon} className="size-6" /></span>
                 <h3 className="mt-4 text-xl font-semibold text-ink">{c.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted">{c.description}</p>
                 {detailed ? (
@@ -185,6 +300,9 @@ export function CategoriesSection({ categories, detailed = false }: { categories
   );
 }
 
+// ---------------------------------------------------------------------------
+// Process, timeline, criteria, FAQ
+// ---------------------------------------------------------------------------
 export function ProcessSection({ steps }: { steps: ProcessStep[] }) {
   return (
     <Section dark id="process">
@@ -192,10 +310,10 @@ export function ProcessSection({ steps }: { steps: ProcessStep[] }) {
       <ol className="relative grid gap-4 md:grid-cols-3">
         {steps.map((s, i) => (
           <Reveal key={s.id} delay={(i % 3) * 0.07}>
-            <li className="group relative h-full rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.06] to-transparent p-6 transition hover:border-cyan/40">
+            <li className="group relative h-full rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.06] to-transparent p-6 transition hover:border-flame/50">
               <div className="flex items-center justify-between">
-                <span className="font-display text-4xl font-bold text-white/15 transition group-hover:text-cyan/60">{String(s.step_no).padStart(2, "0")}</span>
-                <span className="grid size-10 place-items-center rounded-xl bg-electric/20 text-cyan"><DynamicIcon name={s.icon} className="size-5" /></span>
+                <span className="font-display text-4xl font-extrabold text-white/15 transition group-hover:text-flame/70">{String(s.step_no).padStart(2, "0")}</span>
+                <span className="grid size-10 place-items-center rounded-xl bg-white/10 text-flame"><DynamicIcon name={s.icon} className="size-5" /></span>
               </div>
               <h3 className="mt-3 text-lg font-semibold">{s.title}</h3>
               {s.description ? <p className="mt-1 text-sm text-slate-400">{s.description}</p> : null}
@@ -226,19 +344,20 @@ export function TimelineSection({ events, settings }: { events: TimelineEvent[];
   const items = resolveTimeline(events, settings);
   const now = Date.now();
   return (
-    <Section id="timeline">
+    <Section id="timeline" className="bg-diamond-light">
       <SectionHeading eyebrow="Timeline" title="Key dates" description="All dates are set by the organizing committee and shown in Indian Standard Time." />
       <ol className="relative mx-auto max-w-4xl">
-        <span className="absolute top-2 bottom-2 left-[19px] w-px bg-gradient-to-b from-electric via-cyan to-accent md:left-1/2" aria-hidden />
+        <span className="absolute top-2 bottom-2 left-[19px] w-0.5 bg-gradient-to-b from-electric via-cyan to-flame md:left-1/2" aria-hidden />
         {items.map((e, i) => {
           const past = e.starts_at ? new Date(e.ends_at ?? e.starts_at).getTime() < now : false;
+          const isRound = /^Round \d/.test(e.title);
           return (
             <Reveal key={e.id} delay={i * 0.04}>
               <li className={cn("relative mb-6 flex gap-5 md:w-1/2", i % 2 === 0 ? "md:pr-10" : "md:ml-auto md:pl-10")}>
-                <span className={cn("relative z-10 grid size-10 shrink-0 place-items-center rounded-full border-2 bg-white font-mono text-xs font-bold md:absolute md:top-3", i % 2 === 0 ? "md:-right-5" : "md:-left-5", past ? "border-emerald-500 text-emerald-600" : "border-electric text-electric")}>
+                <span className={cn("relative z-10 grid size-10 shrink-0 place-items-center rounded-full border-2 font-display text-xs font-bold md:absolute md:top-3", i % 2 === 0 ? "md:-right-5" : "md:-left-5", past ? "border-emerald-500 bg-white text-emerald-600" : isRound ? "border-flame bg-flame text-navy-950" : "border-electric bg-white text-electric")}>
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <div className="card-hover w-full rounded-2xl border border-line bg-white p-5">
+                <div className={cn("card-hover w-full rounded-2xl border bg-white p-5", isRound ? "border-flame/50" : "border-line")}>
                   <p className={cn("text-xs font-semibold tracking-wide uppercase", e.starts_at ? "text-electric" : "text-muted")}>
                     {e.starts_at ? formatDateTime(e.starts_at) : "Date to be announced"}
                     {e.ends_at ? ` – ${formatDateTime(e.ends_at)}` : ""}
@@ -271,11 +390,11 @@ export function CriteriaSection({ criteria }: { criteria: Criterion[] }) {
                 <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-5">
                   <div className="flex items-baseline justify-between gap-3">
                     <h3 className="font-semibold">{c.name}</h3>
-                    <span className="font-display text-2xl font-bold text-cyan">{pct}%</span>
+                    <span className="font-display text-2xl font-bold text-flame">{pct}%</span>
                   </div>
                   {c.description ? <p className="mt-1 text-sm text-slate-400">{c.description}</p> : null}
                   <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
-                    <div className="h-full rounded-full bg-gradient-to-r from-electric to-cyan" style={{ width: `${pct}%` }} />
+                    <div className="bg-flame h-full rounded-full" style={{ width: `${pct}%` }} />
                   </div>
                   <p className="mt-2 text-xs text-slate-500">Scored out of {Number(c.max_score)}</p>
                 </div>
@@ -295,14 +414,58 @@ export function FaqSection({ faqs }: { faqs: Faq[] }) {
       <div className="mx-auto max-w-3xl space-y-3">
         {faqs.length === 0 ? <p className="text-center text-muted">FAQs will be published soon.</p> : null}
         {faqs.map((f) => (
-          <details key={f.id} className="group rounded-2xl border border-line bg-white open:shadow-md">
+          <details key={f.id} className="group rounded-2xl border border-line bg-white open:border-flame/50 open:shadow-md">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-ink [&::-webkit-details-marker]:hidden">
               {f.question}
-              <ChevronDown className="size-5 shrink-0 text-electric transition group-open:rotate-180" aria-hidden />
+              <ChevronDown className="size-5 shrink-0 text-accent transition group-open:rotate-180" aria-hidden />
             </summary>
             <p className="prose-content px-5 pb-5 text-sm leading-relaxed text-muted">{f.answer}</p>
           </details>
         ))}
+      </div>
+    </Section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Social, announcements, CTA
+// ---------------------------------------------------------------------------
+export function SocialSection({ social }: { social: Record<string, string> }) {
+  if (!social.linkedin && !social.instagram) return null;
+  return (
+    <Section className="py-16 sm:py-20">
+      <div className="grid gap-5 md:grid-cols-[1fr_1fr_1fr] md:items-stretch">
+        <Reveal>
+          <div className="h-full">
+            <p className="eyebrow text-electric">Stay connected</p>
+            <h2 className="mt-3 text-3xl font-bold text-ink">Follow IEEE SB Sanjivani University</h2>
+            <p className="mt-3 text-muted">Event photos, announcements, results and behind-the-scenes from the branch — follow us for every update on the competition.</p>
+          </div>
+        </Reveal>
+        {social.linkedin ? (
+          <Reveal delay={0.08}>
+            <a href={social.linkedin} target="_blank" rel="noopener noreferrer" className="card-hover group flex h-full flex-col justify-between rounded-3xl bg-[#0a66c2] p-6 text-white">
+              <LinkedInIcon className="size-9" />
+              <div className="mt-8">
+                <p className="text-sm text-blue-100">LinkedIn</p>
+                <p className="font-display text-xl font-bold">IEEE Student Branch – Sanjivani University</p>
+                <p className="mt-3 inline-flex items-center gap-1 text-sm font-semibold">Follow on LinkedIn <ArrowRight className="size-4 transition group-hover:translate-x-1" /></p>
+              </div>
+            </a>
+          </Reveal>
+        ) : null}
+        {social.instagram ? (
+          <Reveal delay={0.16}>
+            <a href={social.instagram} target="_blank" rel="noopener noreferrer" className="card-hover group flex h-full flex-col justify-between rounded-3xl bg-[linear-gradient(135deg,#f58529,#dd2a7b_50%,#8134af_80%,#515bd4)] p-6 text-white">
+              <InstagramIcon className="size-9" />
+              <div className="mt-8">
+                <p className="text-sm text-pink-100">Instagram</p>
+                <p className="font-display text-xl font-bold">@ieee_sanjivani_university</p>
+                <p className="mt-3 inline-flex items-center gap-1 text-sm font-semibold">Follow on Instagram <ArrowRight className="size-4 transition group-hover:translate-x-1" /></p>
+              </div>
+            </a>
+          </Reveal>
+        ) : null}
       </div>
     </Section>
   );
@@ -319,7 +482,7 @@ export function AnnouncementsStrip({ announcements }: { announcements: Announcem
       <div className="grid gap-4 md:grid-cols-3">
         {announcements.slice(0, 3).map((a) => (
           <Link key={a.id} href={`/announcements#${a.id}`} className="card-hover rounded-2xl border border-line bg-white p-5">
-            <p className="text-xs font-semibold tracking-wide text-electric uppercase">{a.category.replace("_", " ")} · {formatDate(a.publish_at)}</p>
+            <p className="text-xs font-semibold tracking-wide text-accent uppercase">{a.category.replace("_", " ")} · {formatDate(a.publish_at)}</p>
             <h3 className="mt-2 font-semibold text-ink">{a.title}</h3>
             <p className="mt-1 line-clamp-3 text-sm text-muted">{a.body}</p>
           </Link>
@@ -331,11 +494,12 @@ export function AnnouncementsStrip({ announcements }: { announcements: Announcem
 
 export function CtaSection() {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-electric via-[#1d4fd8] to-navy py-16 text-white">
-      <div className="bg-grid pointer-events-none absolute inset-0 opacity-70" aria-hidden />
+    <section className="relative overflow-hidden bg-ieee py-16 text-white">
+      <div className="bg-diamond pointer-events-none absolute inset-0" aria-hidden />
+      <div className="pointer-events-none absolute -right-24 -bottom-24 size-96 rounded-full bg-flame/30 blur-[100px]" aria-hidden />
       <div className="relative mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
         <div>
-          <h2 className="text-3xl font-bold sm:text-4xl">Ready to turn your idea into impact?</h2>
+          <h2 className="text-3xl font-bold sm:text-4xl">Ready to turn your idea into <span className="text-flame">impact?</span></h2>
           <p className="mt-2 max-w-xl text-blue-100">Assemble your four-member team, complete verification and register your project.</p>
         </div>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">

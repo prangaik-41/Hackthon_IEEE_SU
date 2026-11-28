@@ -1,7 +1,8 @@
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Alert, PageHeader } from "@/components/ui/misc";
 import { ActionForm, SubmitButton } from "@/components/ui/action-form";
-import { Checkbox, Field, Input, Textarea } from "@/components/ui/form";
+import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/form";
+import { STAGES } from "@/lib/constants";
 import { requireRole } from "@/lib/auth";
 import { getSettings } from "@/lib/data";
 import { ADMIN_ROLES, FILE_KINDS } from "@/lib/constants";
@@ -41,6 +42,11 @@ export default async function SettingsPage() {
           <CardHeader title="Registration & deadlines" />
           <CardBody className="grid gap-4 sm:grid-cols-2">
             <Checkbox id="registration_open" name="registration_open" defaultChecked={s.registration_open} label="Registration unlocked (master switch)" className="sm:col-span-2" />
+            <Field label="Current competition stage (homepage tracker)" htmlFor="current_stage" required className="sm:col-span-2" hint="Moves the progress line on the homepage.">
+              <Select id="current_stage" name="current_stage" defaultValue={String(s.current_stage)}>
+                {STAGES.map((label, i) => <option key={label} value={i}>{label}</option>)}
+              </Select>
+            </Field>
             {dt("registration_opens_at", "Registration opens")}
             {dt("registration_closes_at", "Registration closes")}
             {dt("member_change_deadline", "Member change deadline", "Defaults to registration close")}

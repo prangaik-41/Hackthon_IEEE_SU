@@ -1,40 +1,61 @@
 @import "tailwindcss";
 
+/*
+ * Theme: "Sanjivani × IEEE — Ignite Innovation"
+ * Colours are taken from the official marks: Sanjivani University navy, IEEE blue,
+ * and the torch flame of the Sanjivani crest. Display type: Sora. Body: Inter.
+ */
 @theme {
-  --color-navy: #071426;
-  --color-midnight: #0b1930;
-  --color-electric: #246bfd;
-  --color-electric-600: #1a56d6;
-  --color-cyan: #00d4ff;
-  --color-light: #f5f7fb;
-  --color-accent: #ff8a35;
-  --color-ink: #0b1930;
-  --color-muted: #5b6b85;
-  --color-line: #e3e8f2;
+  --color-navy: #0a1f44;
+  --color-navy-950: #061430;
+  --color-midnight: #11295a;
+  --color-electric: #1565d8;
+  --color-electric-600: #0f52b5;
+  --color-ieee: #00629b;
+  --color-cyan: #3dc1f2;
+  --color-accent: #f7941d;
+  --color-flame: #ffb547;
+  --color-ember: #e8590c;
+  --color-gold: #e9b949;
+  --color-light: #f4f7fc;
+  --color-ink: #0a1f44;
+  --color-muted: #56657f;
+  --color-line: #dfe6f2;
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, "Segoe UI", sans-serif;
-  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sora), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  --animate-grid-pan: grid-pan 22s linear infinite;
+  --animate-grid-pan: grid-pan 26s linear infinite;
   --animate-float: float 7s ease-in-out infinite;
-  --animate-pulse-line: pulse-line 3.2s ease-in-out infinite;
-  --animate-gradient: gradient-shift 8s ease infinite;
+  --animate-gradient: gradient-shift 7s ease infinite;
+  --animate-kenburns: kenburns 14s ease-out both;
+  --animate-marquee: marquee 60s linear infinite;
+  --animate-marquee-reverse: marquee 70s linear infinite reverse;
+  --animate-ping-slow: ping-slow 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
 
   @keyframes grid-pan {
     from { background-position: 0 0, 0 0; }
-    to { background-position: 48px 48px, 48px 48px; }
+    to { background-position: 56px 56px, 56px 56px; }
   }
   @keyframes float {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-12px); }
-  }
-  @keyframes pulse-line {
-    0%, 100% { stroke-dashoffset: 240; opacity: .25; }
-    50% { stroke-dashoffset: 0; opacity: 1; }
+    50% { transform: translateY(-10px); }
   }
   @keyframes gradient-shift {
     0%, 100% { background-position: 0% 50%; }
     50% { background-position: 100% 50%; }
+  }
+  @keyframes kenburns {
+    from { transform: scale(1.12) translate3d(1.5%, 1%, 0); }
+    to { transform: scale(1) translate3d(0, 0, 0); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes ping-slow {
+    0% { transform: scale(1); opacity: 0.7; }
+    80%, 100% { transform: scale(2.2); opacity: 0; }
   }
 }
 
@@ -42,38 +63,64 @@
   html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
   body { @apply bg-light text-ink font-sans antialiased; }
   h1, h2, h3, h4 { @apply font-display tracking-tight; }
-  :focus-visible { outline: 2px solid var(--color-cyan); outline-offset: 2px; }
-  ::selection { background: color-mix(in srgb, var(--color-electric) 25%, transparent); }
-  [id] { scroll-margin-top: 88px; }
+  :focus-visible { outline: 2px solid var(--color-flame); outline-offset: 2px; }
+  ::selection { background: color-mix(in srgb, var(--color-accent) 30%, transparent); }
+  [id] { scroll-margin-top: 120px; }
 }
 
 @layer components {
+  /* Technical grid */
   .bg-grid {
     background-image:
-      linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
-    background-size: 48px 48px;
+      linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
   }
   .bg-grid-light {
     background-image:
-      linear-gradient(to right, rgb(11 25 48 / 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(11 25 48 / 0.05) 1px, transparent 1px);
+      linear-gradient(to right, rgb(10 31 68 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(10 31 68 / 0.05) 1px, transparent 1px);
     background-size: 40px 40px;
   }
+  /* IEEE "kite" diamond lattice */
+  .bg-diamond {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M24 4 44 24 24 44 4 24Z' fill='none' stroke='%23ffffff' stroke-opacity='0.06'/%3E%3C/svg%3E");
+    background-size: 48px 48px;
+  }
+  .bg-diamond-light {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M24 4 44 24 24 44 4 24Z' fill='none' stroke='%230a1f44' stroke-opacity='0.05'/%3E%3C/svg%3E");
+    background-size: 48px 48px;
+  }
   .text-gradient {
-    background: linear-gradient(90deg, var(--color-cyan), var(--color-electric), var(--color-cyan));
-    background-size: 200% auto;
+    background: linear-gradient(90deg, #7fd6f7, #3dc1f2, #1565d8, #3dc1f2);
+    background-size: 220% auto;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
     animation: var(--animate-gradient);
   }
-  .card-hover {
-    @apply transition duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_18px_40px_-18px_rgb(36_107_253/0.45)];
+  .text-flame {
+    background: linear-gradient(90deg, #ffd08a, #ffb547, #f7941d, #e8590c, #ffb547);
+    background-size: 220% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: var(--animate-gradient);
   }
-  .glow-ring { box-shadow: 0 0 0 1px rgb(0 212 255 / 0.25), 0 10px 40px -10px rgb(36 107 253 / 0.55); }
+  .bg-flame { background-image: linear-gradient(135deg, #ffb547 0%, #f7941d 45%, #e8590c 100%); }
+  .bg-ieee { background-image: linear-gradient(135deg, #1565d8 0%, #00629b 55%, #0a1f44 100%); }
+  .card-hover {
+    @apply transition duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_22px_44px_-20px_rgb(10_31_68/0.45)];
+  }
+  .glass {
+    @apply border border-white/12 bg-white/[0.06] backdrop-blur-xl;
+  }
+  .eyebrow { @apply text-xs font-semibold tracking-[0.22em] uppercase; }
   .prose-content p { @apply mb-3 leading-relaxed; }
   .prose-content { white-space: pre-line; }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .marquee-mask { mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent); }
 }
 
 @media (prefers-reduced-motion: reduce) {

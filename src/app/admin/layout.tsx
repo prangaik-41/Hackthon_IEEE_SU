@@ -18,6 +18,7 @@ const ADMIN_NAV: NavItem[] = [
   { href: "/admin/categories", label: "Categories", icon: "Layers", group: "Configuration" },
   { href: "/admin/evaluation", label: "Rounds & Criteria", icon: "Scale", group: "Configuration" },
   { href: "/admin/content", label: "Timeline, Process & FAQ", icon: "ListOrdered", group: "Configuration" },
+  { href: "/admin/events", label: "Previous Events", icon: "Images", group: "Configuration" },
   { href: "/admin/users", label: "Users & Roles", icon: "UserCog", group: "Oversight" },
   { href: "/admin/audit", label: "Audit Log", icon: "ScrollText", group: "Oversight" },
   { href: "/admin/exports", label: "Exports", icon: "FileDown", group: "Oversight" },

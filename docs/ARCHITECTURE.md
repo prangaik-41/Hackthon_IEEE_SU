@@ -57,7 +57,7 @@ Migrations: `supabase/migrations/` (applied in filename order).
 | 9 | `projects` | One per team, all project fields, `submission_code`, status, version, showcase flags, edit unlock |
 | 10 | `project_submissions` | Immutable versions: snapshot JSON + file list + timestamp |
 | — | `project_files` | Uploaded documents by kind (abstract / report / presentation / image / additional) |
-| 11 | `competition_rounds` | Rounds (seeded: Screening, Final) |
+| 11 | `competition_rounds` | Three rounds with `round_no` and `mode`: 1 Online, 2 PPT Submission, 3 Offline |
 | 12 | `jury_members` | Jury profiles |
 | 13 | `jury_assignments` | `unique(jury, project, round)` |
 | 14 | `evaluation_criteria` | Weight, max score, optional round |
@@ -70,6 +70,7 @@ Migrations: `supabase/migrations/` (applied in filename order).
 | 20 | `audit_logs` | Actor, action, entity, team, JSON details |
 | 21 | `event_settings` | Singleton configuration (dates, rules, limits, prefixes, contact, flags). `team_size` constrained to 4 |
 | — | `faqs`, `timeline_events`, `process_steps` | Configurable public content |
+| — | `past_events` | Previous IEEE SB events (title, date, category, mode, venue, summary, highlights, guests, cover, gallery, source post) for the homepage slider and `/events` |
 | — | `email_templates`, `email_outbox` | Editable templates; transactional outbox |
 | — | `id_counters`, `rate_limits`, `sent_reminders` | Sequential IDs, rate limiting, reminder de-duplication |
 
@@ -151,14 +152,17 @@ size from storage metadata). Mismatches are deleted. Downloads go through `/api/
    shortlist → publish results → issue certificates → export data.
 5. **Jury:** assigned list → declare COI → score criteria (live weighted preview) → submit.
 
-## 7. UI design system
+## 7. UI design system — “Sanjivani × IEEE — Ignite Innovation”
 
-- **Palette:** Deep Navy `#071426`, Midnight `#0B1930`, Electric Blue `#246BFD`, Cyan `#00D4FF`,
-  Light `#F5F7FB`, Accent Orange `#FF8A35` (Tailwind 4 `@theme` tokens in `src/app/globals.css`).
-- **Typography:** Space Grotesk (display), Inter (body) via `next/font`.
-- **Motifs:** animated technical grid, isometric processor/circuit illustration (pure SVG, `tech-visual.tsx`),
-  animated gradient text, scroll reveals, card lift on hover; all honour `prefers-reduced-motion`; content
-  stays visible without JavaScript.
+- **Palette (from the official marks):** Sanjivani Navy `#0A1F44` / `#061430`, Midnight `#11295A`,
+  IEEE Blue `#00629B`, Electric `#1565D8`, Sky `#3DC1F2`, Torch Flame `#F7941D` → `#FFB547` → `#E8590C`,
+  Light `#F4F7FC` (Tailwind 4 `@theme` tokens in `src/app/globals.css`).
+- **Typography:** Sora (display), Inter (body) via `next/font`.
+- **Identity:** all three official logos grouped top-left (`LogoCluster`); utility bar with LinkedIn/Instagram;
+  flame-gradient CTAs and headline; IEEE “kite” diamond lattice pattern; navy glass panels.
+- **Motifs:** cross-fading Ken-Burns hero of real branch event photos, competition track line with animated
+  progress, auto-sliding events carousel, two-row photo marquee, scroll reveals; all honour
+  `prefers-reduced-motion`; content stays visible without JavaScript.
 - **Components:** `src/components/ui` (buttons, cards, badges, status badges, form fields, alerts, tables,
   stat cards, progress, `ActionForm` with toasts + accessible confirmation `<dialog>`).
 - **Accessibility:** skip link, labelled inputs with inline errors, `aria-current`, focus rings, keyboard-

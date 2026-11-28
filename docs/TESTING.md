@@ -9,8 +9,8 @@
 | `npm run build` | Production build of all 75 routes |
 | `npm run test:responsive` | With the app running (`BASE_URL=…`), loads public pages at 390×844, 820×1180 and 1440×900 using Chrome device emulation, fails on horizontal overflow or 5xx, saves screenshots to `docs/screenshots/` |
 
-Latest results (development machine): DB tests **22 passed / 0 failed**; typecheck clean; build OK;
-responsive **57/57 page-viewport checks passed**.
+Latest results (development machine): DB tests **23 passed / 0 failed**; typecheck clean; build OK;
+responsive **51/51 page-viewport checks passed** (17 pages × 3 viewports, including `/events`).
 
 ## Acceptance test matrix
 

@@ -9,11 +9,16 @@ shortlisting, public results, certificates with public verification, notificatio
 
 ![Homepage](docs/screenshots/home-desktop.png)
 
+![Previous events](docs/screenshots/events-desktop.png)
+
 ## Highlights
 
 | Area | What is implemented |
 |---|---|
-| Public site | Hero with live countdown (once a date is set), about, highlights, dynamic categories (placeholder until announced), 9-step process, timeline, weighted evaluation criteria, FAQ, announcements, showcase with search, results, certificate & team verification, privacy & terms |
+| Theme | “Sanjivani × IEEE — Ignite Innovation”: Sanjivani navy, IEEE blue and the Sanjivani torch-flame orange, Sora + Inter, IEEE-diamond pattern; all three official logos together in the top-left |
+| Competition format | Three rounds — **Round 1 Online → Round 2 PPT Submission → Round 3 Offline** — with a homepage progress line driven by *Admin → Event settings → Current competition stage* |
+| Previous events | Auto-sliding events carousel, sliding photo strip and `/events` page, seeded with 7 events and photos from the branch’s public LinkedIn page; editable in *Admin → Previous Events*; LinkedIn & Instagram linked site-wide |
+| Public site | Photo-backdrop hero with live countdown (once a date is set), about, highlights, dynamic categories (placeholder until announced), 9-step process, timeline, weighted evaluation criteria, FAQ, announcements, showcase with search, results, certificate & team verification, privacy & terms |
 | Auth | Supabase Auth email/password, verification by link **or** 6-digit OTP, login, forgot/reset password, session refresh via `proxy.ts`, rate-limited server actions |
 | Roles | Super Administrator, Competition Administrator, Verification Officer, Jury/Evaluator, Team Leader, Team Member (leader/member derived from team membership) |
 | Four-member teams | Multi-step wizard (state preserved), atomic team + invitations creation, Team ID `IEEE-PEIP-2026-0001` (configurable), secure hashed invitation tokens, consent-based acceptance with matching verified email, resend/cancel/replace/leave, deadline locks, admin unlocks, full audit trail |

@@ -2,10 +2,11 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "./supabase/server";
 import { isSupabaseConfigured } from "./env";
-import { DEFAULT_SETTINGS } from "./defaults";
+import { DEFAULT_CRITERIA, DEFAULT_ROUNDS, DEFAULT_SETTINGS, DEFAULT_STEPS, DEFAULT_TIMELINE } from "./defaults";
+import { FALLBACK_EVENTS } from "@/content/past-events";
 import type {
   Announcement, Category, Criterion, EventSettings, Faq, Invitation, ProcessStep, Profile, Project,
-  ProjectFile, Round, Team, TeamMemberView, TimelineEvent, Verification, Eligibility,
+  PastEvent, ProjectFile, Round, Team, TeamMemberView, TimelineEvent, Verification, Eligibility,
 } from "./types";
 
 export const getSettings = cache(async (): Promise<EventSettings> => {
@@ -25,14 +26,14 @@ export const getCategories = cache(async (includeInactive = false): Promise<Cate
 });
 
 export const getTimeline = cache(async (): Promise<TimelineEvent[]> => {
-  if (!isSupabaseConfigured()) return [];
+  if (!isSupabaseConfigured()) return DEFAULT_TIMELINE;
   const supabase = await createClient();
   const { data } = await supabase.from("timeline_events").select("*").eq("is_active", true).order("sort_order");
   return (data as TimelineEvent[]) ?? [];
 });
 
 export const getProcessSteps = cache(async (): Promise<ProcessStep[]> => {
-  if (!isSupabaseConfigured()) return [];
+  if (!isSupabaseConfigured()) return DEFAULT_STEPS;
   const supabase = await createClient();
   const { data } = await supabase.from("process_steps").select("*").eq("is_active", true).order("step_no");
   return (data as ProcessStep[]) ?? [];
@@ -46,17 +47,25 @@ export const getFaqs = cache(async (): Promise<Faq[]> => {
 });
 
 export const getCriteria = cache(async (): Promise<Criterion[]> => {
-  if (!isSupabaseConfigured()) return [];
+  if (!isSupabaseConfigured()) return DEFAULT_CRITERIA;
   const supabase = await createClient();
   const { data } = await supabase.from("evaluation_criteria").select("*").eq("is_active", true).order("sort_order");
   return (data as Criterion[]) ?? [];
 });
 
 export const getRounds = cache(async (): Promise<Round[]> => {
-  if (!isSupabaseConfigured()) return [];
+  if (!isSupabaseConfigured()) return DEFAULT_ROUNDS;
   const supabase = await createClient();
   const { data } = await supabase.from("competition_rounds").select("*").order("sort_order");
   return (data as Round[]) ?? [];
+});
+
+export const getPastEvents = cache(async (): Promise<PastEvent[]> => {
+  if (!isSupabaseConfigured()) return FALLBACK_EVENTS;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("past_events").select("*").eq("is_active", true).order("sort_order").order("event_date", { ascending: false });
+  if (error) return FALLBACK_EVENTS;
+  return (data as PastEvent[]) ?? [];
 });
 
 export const getVisibleAnnouncements = cache(async (limit = 20): Promise<Announcement[]> => {
