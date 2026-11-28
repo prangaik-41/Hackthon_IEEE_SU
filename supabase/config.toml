@@ -1,0 +1,3 @@
+# Supabase CLI / GitHub integration configuration.
+# Production migrations are read from supabase/migrations/ (applied in filename order).
+project_id = "ieee-peip"
