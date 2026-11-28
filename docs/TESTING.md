@@ -7,6 +7,7 @@
 | `npm run test:db` | Applies **every migration** to an embedded PostgreSQL (PGlite) with Supabase-compatible `auth`/`storage` stubs and roles, then runs 22 scenario tests against the real RPCs and RLS policies as `anon` / `authenticated` users |
 | `npm run typecheck` | Strict TypeScript across the app |
 | `npm run build` | Production build of all 75 routes |
+| `npm run test:desktop` | With the app running, audits 1280×720, 1366×768, 1440×900, 1536×864, 1600×900, 1920×1080 and 2560×1440: overflow, navbar collisions/wrapping, clipped text, and that the homepage hero (text, CTA and competition track) fits the first screen; saves screenshots to `docs/screenshots/desktop/` |
 | `npm run test:responsive` | With the app running (`BASE_URL=…`), loads public pages at 390×844, 820×1180 and 1440×900 using Chrome device emulation, fails on horizontal overflow or 5xx, saves screenshots to `docs/screenshots/` |
 
 Latest results (development machine): DB tests **23 passed / 0 failed**; typecheck clean; build OK;

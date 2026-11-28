@@ -37,7 +37,7 @@ export function Navbar({ dashboardHref, social }: { dashboardHref: string | null
     <header className="fixed inset-x-0 top-0 z-50">
       {/* Utility bar */}
       <div className={cn("overflow-hidden border-b border-white/10 bg-navy-950/90 text-[12px] text-slate-300 backdrop-blur transition-all duration-300", scrolled ? "h-0 border-transparent" : "h-9")}>
-        <div className="mx-auto flex h-9 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-9 max-w-7xl 2xl:max-w-[87.5rem] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <p className="truncate">
             <span className="font-semibold text-white">IEEE Student Branch</span> · Sanjivani University <span className="hidden sm:inline">· IEEE Region 10</span>
           </p>
@@ -51,7 +51,7 @@ export function Navbar({ dashboardHref, social }: { dashboardHref: string | null
       </div>
       {/* Main bar */}
       <div className={cn("transition-all duration-300", scrolled || open ? "border-b border-white/10 bg-navy/92 shadow-[0_10px_30px_-15px_rgb(0_0_0/0.6)] backdrop-blur-xl" : "bg-gradient-to-b from-navy/70 to-transparent")}>
-        <nav aria-label="Main" className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <nav aria-label="Main" className="mx-auto flex h-18 max-w-7xl 2xl:max-w-[87.5rem] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link href="/" aria-label="Project Exhibition & Innovation Pitch — home" className="shrink-0">
             <LogoCluster />
           </Link>

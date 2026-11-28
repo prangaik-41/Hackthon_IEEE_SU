@@ -10,7 +10,8 @@
     "test:db": "node tests/db/run-db-tests.mjs",
     "admin:init": "node --env-file-if-exists=.env.local scripts/init-admin.mjs",
     "test:responsive": "node tests/visual/responsive.mjs",
-    "test": "npm run test:db && npm run typecheck"
+    "test": "npm run test:db && npm run typecheck",
+    "test:desktop": "node tests/visual/desktop-audit.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

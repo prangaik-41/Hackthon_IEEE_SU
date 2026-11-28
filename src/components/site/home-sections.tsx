@@ -40,9 +40,9 @@ export function HeroSection({ settings, registration, events, rounds }: { settin
   const showCountdown = settings.event_date && new Date(settings.event_date).getTime() > Date.now();
   const backdrop = events.flatMap((e) => (e.cover_image ? [{ src: e.cover_image, alt: e.title }] : [])).slice(0, 6);
   return (
-    <section className="relative isolate overflow-hidden bg-navy-950 pt-32 text-white sm:pt-36">
+    <section className="relative isolate overflow-hidden bg-navy-950 pt-32 text-white sm:pt-36 lg:flex lg:min-h-[100svh] lg:items-center lg:pt-28 lg:pb-10">
       <HeroBackdrop images={backdrop} />
-      <div className="relative mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
+      <div className="relative mx-auto w-full max-w-7xl 2xl:max-w-[87.5rem] px-4 pb-10 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:items-center lg:gap-10 lg:px-8 lg:pb-0 xl:gap-14 2xl:max-w-[87.5rem]">
         <Reveal className="max-w-4xl">
           <div className="mb-6 flex flex-wrap items-center gap-2">
             <span className={cn("inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold backdrop-blur", registration.open ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-300" : "border-white/20 bg-white/5 text-slate-200")}>
@@ -53,13 +53,13 @@ export function HeroSection({ settings, registration, events, rounds }: { settin
               <Sparkles className="size-3.5" /> {settings.organizer} · {settings.affiliation}
             </span>
           </div>
-          <h1 className="text-[2.2rem] leading-[1.04] font-extrabold sm:text-6xl lg:text-[4.25rem]">
+          <h1 className="text-[2.2rem] leading-[1.04] font-extrabold sm:text-6xl lg:text-[3.4rem] xl:text-[3.9rem] 2xl:text-[4.4rem] [@media(min-width:1024px)_and_(max-height:820px)]:text-[3.1rem]">
             PROJECT EXHIBITION
             <span className="text-flame block">&amp; INNOVATION PITCH</span>
           </h1>
-          <p className="mt-5 font-display text-lg font-semibold text-cyan sm:text-2xl">“{settings.tagline.replace(/^"|"$/g, "")}”</p>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">{settings.event_description}</p>
-          <dl className="mt-7 flex flex-wrap gap-3 text-sm">
+          <p className="mt-5 font-display text-lg font-semibold text-cyan sm:text-2xl lg:mt-4 lg:text-xl xl:text-2xl [@media(min-width:1024px)_and_(max-height:820px)]:mt-3">“{settings.tagline.replace(/^"|"$/g, "")}”</p>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg lg:text-base xl:text-lg [@media(min-width:1024px)_and_(max-height:820px)]:mt-3 [@media(min-width:1024px)_and_(max-height:820px)]:text-[15px]">{settings.event_description}</p>
+          <dl className="mt-7 flex flex-wrap gap-3 text-sm [@media(min-width:1024px)_and_(max-height:820px)]:mt-5">
             <div className="glass flex items-center gap-3 rounded-2xl px-4 py-3">
               <CalendarDays className="size-5 text-flame" aria-hidden />
               <div><dt className="text-[11px] tracking-wide text-slate-400 uppercase">Event date</dt><dd className="font-semibold">{settings.event_date ? formatDate(settings.event_date) : "To be announced"}</dd></div>
@@ -73,14 +73,18 @@ export function HeroSection({ settings, registration, events, rounds }: { settin
               <div><dt className="text-[11px] tracking-wide text-slate-400 uppercase">Format</dt><dd className="font-semibold">Teams of 4 · 3 rounds</dd></div>
             </div>
           </dl>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row [@media(min-width:1024px)_and_(max-height:820px)]:mt-6">
             <Link href="/register-team" className={buttonClass("accent", "lg")}>REGISTER YOUR TEAM <ArrowRight className="size-5" /></Link>
             <Link href="/competition" className={buttonClass("light", "lg")}>EXPLORE THE COMPETITION</Link>
           </div>
           {showCountdown ? <div className="mt-8"><Countdown target={settings.event_date!} label="Event begins in" /></div> : null}
         </Reveal>
-        <Reveal delay={0.15} className="mt-12 sm:mt-16">
+        {/* Tablet & phone: horizontal / stacked track under the text. PC: vertical panel beside it. */}
+        <Reveal delay={0.15} className="mt-12 sm:mt-16 lg:hidden">
           <CompetitionTrack stages={buildTrack(settings, rounds)} current={settings.current_stage ?? 0} />
+        </Reveal>
+        <Reveal delay={0.15} className="hidden lg:block">
+          <CompetitionTrack vertical stages={buildTrack(settings, rounds)} current={settings.current_stage ?? 0} />
         </Reveal>
       </div>
     </section>
@@ -191,7 +195,7 @@ export function PastEventsSection({ events, social }: { events: PastEvent[]; soc
     <section id="events" className="relative overflow-hidden bg-navy-950 py-20 text-white sm:py-24">
       <div className="bg-diamond pointer-events-none absolute inset-0" aria-hidden />
       <div className="pointer-events-none absolute -top-40 -right-40 size-[520px] rounded-full bg-flame/10 blur-[120px]" aria-hidden />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="relative mx-auto max-w-7xl 2xl:max-w-[87.5rem] px-4 sm:px-6 lg:px-8">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
           <SectionHeading dark eyebrow="IEEE SB Sanjivani University" title={<>Our previous <span className="text-flame">events</span></>} description="Talks, competitions and celebrations organized by the IEEE Student Branch — the community behind this competition." />
           <div className="flex gap-2 pb-12">

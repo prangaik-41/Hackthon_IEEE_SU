@@ -18,7 +18,7 @@ export function Footer({ settings }: { settings: EventSettings }) {
     <footer className="relative overflow-hidden bg-navy-950 text-slate-300">
       <div className="bg-flame absolute inset-x-0 top-0 h-1" aria-hidden />
       <div className="bg-diamond pointer-events-none absolute inset-0" aria-hidden />
-      <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      <div className="relative mx-auto max-w-7xl 2xl:max-w-[87.5rem] px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
             <p className="font-display text-xl font-bold text-white">{settings.event_title}</p>
