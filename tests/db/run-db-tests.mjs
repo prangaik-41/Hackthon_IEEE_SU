@@ -1,0 +1,422 @@
+// Database acceptance tests: runs the real Supabase migrations in PGlite (embedded
+// PostgreSQL) and exercises the competition rules through the same RPCs and RLS
+// policies the web application uses.  Run with: npm run test:db
+import { PGlite } from "@electric-sql/pglite";
+import { readFileSync, readdirSync } from "node:fs";
+import { createHash, randomBytes } from "node:crypto";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const migrationsDir = join(here, "..", "..", "supabase", "migrations");
+const db = new PGlite();
+
+let passed = 0;
+let failed = 0;
+const results = [];
+
+function token() {
+  const raw = randomBytes(32).toString("base64url");
+  return { raw, hash: createHash("sha256").update(raw).digest("hex") };
+}
+
+async function asUser(uid, sql, params = []) {
+  await db.exec("reset role");
+  if (uid === "anon") {
+    await db.exec("select set_config('request.jwt.claim.sub', '', false); set role anon;");
+  } else {
+    await db.query("select set_config('request.jwt.claim.sub', $1, false)", [uid]);
+    await db.exec("set role authenticated");
+  }
+  try {
+    return await db.query(sql, params);
+  } finally {
+    await db.exec("reset role; select set_config('request.jwt.claim.sub', '', false);");
+  }
+}
+
+async function admin(sql, params = []) {
+  await db.exec("reset role");
+  return db.query(sql, params);
+}
+
+async function test(name, fn) {
+  try {
+    await fn();
+    passed++;
+    results.push(`  PASS  ${name}`);
+  } catch (e) {
+    failed++;
+    results.push(`  FAIL  ${name}\n        ${e.message}`);
+  }
+}
+
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+
+async function expectError(promise, pattern) {
+  try {
+    await promise;
+  } catch (e) {
+    if (pattern && !pattern.test(e.message)) throw new Error(`Unexpected error: ${e.message}`);
+    return e.message;
+  }
+  throw new Error(`Expected an error matching ${pattern}`);
+}
+
+async function createUser(email, name, confirmed = true) {
+  const r = await admin(
+    "insert into auth.users (email, email_confirmed_at, raw_user_meta_data) values ($1, $2, $3) returning id",
+    [email, confirmed ? new Date().toISOString() : null, { full_name: name }],
+  );
+  return r.rows[0].id;
+}
+
+function profile(name, enr, extra = {}) {
+  return {
+    full_name: name, mobile: "9876543210", college: "Sanjivani University", department: "Computer Engineering",
+    academic_year: "Third Year", enrollment_no: enr, ...extra,
+  };
+}
+
+function invite(slot, name, email, sid) {
+  const t = token();
+  return {
+    t,
+    payload: {
+      slot, full_name: name, email, mobile: "9876500000", college: "Sanjivani University",
+      department: "Electronics", academic_year: "Third Year", student_id: sid, token_hash: t.hash,
+    },
+  };
+}
+
+async function uploadIdDoc(uid) {
+  const path = `${uid}/${crypto.randomUUID()}.pdf`;
+  await admin("insert into storage.objects (bucket_id, name, owner, metadata) values ('verification-documents', $1, $2, $3)",
+    [path, uid, { size: 120000, mimetype: "application/pdf" }]);
+  const r = await asUser(uid, "select public.register_verification_document($1, 'id.pdf', 'application/pdf', 120000, 'student_id') as id", [path]);
+  return { docId: r.rows[0].id, path };
+}
+
+async function review(officer, docId, action, reason = null) {
+  await asUser(officer, "select public.review_verification_document($1, $2, $3, null)", [docId, action, reason]);
+}
+
+async function main() {
+  await db.exec(readFileSync(join(here, "supabase-stubs.sql"), "utf8"));
+  for (const f of readdirSync(migrationsDir).filter((f) => f.endsWith(".sql")).sort()) {
+    try {
+      await db.exec(readFileSync(join(migrationsDir, f), "utf8"));
+    } catch (e) {
+      console.error(`Migration ${f} failed: ${e.message}`);
+      process.exit(1);
+    }
+  }
+  console.log("Migrations applied.\n");
+
+  // ---------- Fixtures ----------
+  const superAdmin = await createUser("admin@ieee-su.org", "Super Admin");
+  const officer = await createUser("officer@ieee-su.org", "Verification Officer");
+  const jury1 = await createUser("jury1@ieee-su.org", "Jury One");
+  const jury2 = await createUser("jury2@ieee-su.org", "Jury Two");
+  await admin("update public.users set role = 'super_admin' where id = $1", [superAdmin]);
+  await asUser(superAdmin, "select public.admin_set_user_role($1, 'verification_officer')", [officer]);
+  await asUser(superAdmin, "select public.admin_set_user_role($1, 'jury')", [jury1]);
+  await asUser(superAdmin, "select public.admin_set_user_role($1, 'jury')", [jury2]);
+  await asUser(superAdmin, "update public.event_settings set registration_open = true where id = 1");
+  const cat = await asUser(superAdmin,
+    "insert into public.competition_categories (slug, title, description) values ('smart-systems', 'Smart Systems', 'IoT and embedded') returning id");
+  const categoryId = cat.rows[0].id;
+
+  const leader = await createUser("leader@student.edu", "Asha Leader");
+  const m2 = await createUser("m2@student.edu", "Bala Member");
+  const m3 = await createUser("m3@student.edu", "Chitra Member");
+  const m4 = await createUser("m4@student.edu", "Dev Member", false); // unverified email at first
+  const leader2 = await createUser("leader2@student.edu", "Esha Leader");
+  const stranger = await createUser("stranger@student.edu", "Farhan Stranger");
+
+  const inv2 = invite(2, "Bala Member", "m2@student.edu", "PRN002");
+  const inv3 = invite(3, "Chitra Member", "m3@student.edu", "PRN003");
+  const inv4 = invite(4, "Dev Member", "m4@student.edu", "PRN004");
+  let teamId;
+  let teamCode;
+
+  await test("TEST 1  — a student creates a team and receives a unique Team ID", async () => {
+    const r = await asUser(leader, "select public.create_team($1, $2, $3) as r", [
+      { name: "Innovation-X", category_id: categoryId, college: "Sanjivani University", department: "Computer Engineering", academic_year: "Third Year" },
+      profile("Asha Leader", "PRN001"),
+      [inv2.payload, inv3.payload, inv4.payload],
+    ]);
+    teamId = r.rows[0].r.team_id;
+    teamCode = r.rows[0].r.team_code;
+    assert(teamCode === "IEEE-PEIP-2026-0001", `team code was ${teamCode}`);
+    const t = await asUser(leader, "select status from public.teams where id = $1", [teamId]);
+    assert(t.rows[0].status === "invitation_pending", `status ${t.rows[0].status}`);
+  });
+
+  await test("TEST 2  — the Team Leader invites three additional students", async () => {
+    const r = await asUser(leader, "select slot, status from public.team_invitations where team_id = $1 order by slot", [teamId]);
+    assert(r.rows.length === 3 && r.rows.every((x) => x.status === "pending"), JSON.stringify(r.rows));
+    const info = await asUser("anon", "select public.get_invitation($1) as i", [inv2.t.hash]);
+    assert(info.rows[0].i.team_code === teamCode, "invitation lookup by token failed");
+    const bad = await asUser("anon", "select public.get_invitation($1) as i", ["0".repeat(64)]);
+    assert(bad.rows[0].i === null, "unknown token must return nothing");
+  });
+
+  await test("TEST 4  — a member cannot join without accepting the invitation (and only with the invited email)", async () => {
+    const tm = await asUser(m2, "select count(*)::int as n from public.team_members where team_id = $1", [teamId]);
+    assert(tm.rows[0].n === 0, "invitee must not see/be in team before accepting");
+    const invId = (await admin("select id from public.team_invitations where token_hash = $1", [inv2.t.hash])).rows[0].id;
+    await expectError(asUser(stranger, "select public.accept_invitation($1, $2, true)", [invId, profile("Farhan", "PRN999")]), /different email/);
+    await expectError(asUser(m2, "select public.accept_invitation($1, $2, false)", [invId, profile("Bala Member", "PRN002")]), /confirm your participation/);
+    await expectError(asUser(m2, "insert into public.team_members (team_id, user_id, role, slot) values ($1, $2, 'member', 2)", [teamId, m2]), /permission denied|row-level security/);
+    await asUser(m2, "select public.accept_invitation($1, $2, true)", [invId, profile("Bala Member", "PRN002")]);
+    const after = await asUser(m2, "select count(*)::int as n from public.team_members where team_id = $1", [teamId]);
+    assert(after.rows[0].n === 2, `member count ${after.rows[0].n}`);
+  });
+
+  await test("TEST 3  — registration cannot be submitted with fewer than four members", async () => {
+    const id3 = (await admin("select id from public.team_invitations where token_hash = $1", [inv3.t.hash])).rows[0].id;
+    await asUser(m3, "select public.accept_invitation($1, $2, true)", [id3, profile("Chitra Member", "PRN003")]);
+    const msg = await expectError(asUser(leader, "select public.submit_team_registration($1)", [teamId]), /not yet eligible/);
+    assert(/3 of 4 required members/.test(msg), msg);
+  });
+
+  await test("Unverified email blocks acceptance; email verification is synced from Supabase Auth", async () => {
+    const id4 = (await admin("select id from public.team_invitations where token_hash = $1", [inv4.t.hash])).rows[0].id;
+    await expectError(asUser(m4, "select public.accept_invitation($1, $2, true)", [id4, profile("Dev Member", "PRN004")]), /Verify your email/);
+    await admin("update auth.users set email_confirmed_at = now() where id = $1", [m4]);
+    const v = await admin("select email_status from public.participant_verifications where user_id = $1", [m4]);
+    assert(v.rows[0].email_status === "verified", "email status not synced");
+    await asUser(m4, "select public.accept_invitation($1, $2, true)", [id4, profile("Dev Member", "PRN004")]);
+    const t = await admin("select status from public.teams where id = $1", [teamId]);
+    assert(t.rows[0].status === "verification_pending", `status ${t.rows[0].status}`);
+  });
+
+  await test("Email verification does NOT imply institutional verification", async () => {
+    const r = await admin("select email_status, institution_status from public.participant_verifications where user_id = $1", [m2]);
+    assert(r.rows[0].email_status === "verified" && r.rows[0].institution_status === "not_submitted", JSON.stringify(r.rows[0]));
+  });
+
+  // Second team for duplicate-prevention scenarios
+  const inv2b = invite(2, "Bala Member", "m2@student.edu", "PRN002");
+  let team2Id;
+  await test("TEST 6  — the same participant cannot join two active teams", async () => {
+    await expectError(
+      asUser(leader2, "select public.create_team($1, $2, $3)", [
+        { name: "Second Team", category_id: categoryId, college: "SU", department: "Mech", academic_year: "Final Year" },
+        profile("Esha Leader", "PRN010"), [inv2b.payload]]),
+      /already a member of a team/);
+    const r = await asUser(leader2, "select public.create_team($1, $2, '[]') as r", [
+      { name: "Second Team", category_id: categoryId, college: "SU", department: "Mech", academic_year: "Final Year" },
+      profile("Esha Leader", "PRN010")]);
+    team2Id = r.rows[0].r.team_id;
+    const t = token();
+    const pending = invite(2, "Farhan Stranger", "stranger@student.edu", "PRN011");
+    pending.payload.token_hash = t.hash;
+    await asUser(leader2, "select public.create_invitation($1, 2, $2, $3)", [team2Id, pending.payload, t.hash]);
+    await expectError(asUser(leader, "select public.create_team($1, $2, '[]')", [
+      { name: "Third Team", category_id: categoryId, college: "SU", department: "Mech", academic_year: "Final Year" },
+      profile("Asha Leader", "PRN001")]), /already a member of a team/);
+    // Duplicate enrollment / PRN prevented
+    await expectError(asUser(stranger, "select public.update_my_profile($1)", [{ enrollment_no: "prn 002" }]), /already registered/);
+    // Duplicate team names prevented
+    await expectError(asUser(stranger, "select public.create_team($1, $2, '[]')", [
+      { name: "innovation-x", category_id: categoryId, college: "SU", department: "Mech", academic_year: "Final Year" },
+      profile("Farhan", "PRN011")]), /already taken/);
+  });
+
+  await test("Accepting one invitation supersedes other pending invitations for the same email", async () => {
+    const leader3 = await createUser("leader3@student.edu", "Gita Leader");
+    const r = await asUser(leader3, "select public.create_team($1, $2, $3) as r", [
+      { name: "Third Team", category_id: categoryId, college: "SU", department: "Civil", academic_year: "Second Year" },
+      profile("Gita Leader", "PRN020"), [invite(2, "Farhan Stranger", "stranger@student.edu", "PRN011").payload]]);
+    const team3 = r.rows[0].r.team_id;
+    const invA = (await admin("select id from public.team_invitations where team_id = $1", [team2Id])).rows[0].id;
+    await asUser(stranger, "select public.accept_invitation($1, $2, true)", [invA, profile("Farhan Stranger", "PRN011")]);
+    const other = await admin("select status from public.team_invitations where team_id = $1", [team3]);
+    assert(other.rows[0].status === "superseded", `status ${other.rows[0].status}`);
+    const invB = (await admin("select id from public.team_invitations where team_id = $1", [team3])).rows[0].id;
+    await expectError(asUser(stranger, "select public.accept_invitation($1, $2, true)", [invB, profile("Farhan Stranger", "PRN011")]), /no longer active/);
+  });
+
+  let docs = {};
+  await test("TEST 5  — an unverified member keeps the team from becoming fully verified", async () => {
+    for (const u of [leader, m2, m3, m4]) docs[u] = await uploadIdDoc(u);
+    for (const u of [leader, m2, m3]) await review(officer, docs[u].docId, "approve");
+    const t = await admin("select status from public.teams where id = $1", [teamId]);
+    assert(t.rows[0].status === "partially_verified", `status ${t.rows[0].status}`);
+    await expectError(asUser(leader, "select public.submit_team_registration($1)", [teamId]), /3 of 4 institutional identities/);
+  });
+
+  await test("TEST 7  — a rejected institutional document can be resubmitted", async () => {
+    await expectError(review(officer, docs[m4].docId, "reject"), /reason/);
+    await review(officer, docs[m4].docId, "reject", "Document is blurry and unreadable");
+    let v = await asUser(m4, "select institution_status, institution_review_reason from public.participant_verifications where user_id = $1", [m4]);
+    assert(v.rows[0].institution_status === "rejected", "not rejected");
+    const again = await uploadIdDoc(m4);
+    v = await admin("select institution_status from public.participant_verifications where user_id = $1", [m4]);
+    assert(v.rows[0].institution_status === "pending", "resubmission not pending");
+    await expectError(review(m4, again.docId, "approve"), /Verification officer access required/);
+    await review(officer, again.docId, "approve");
+    const t = await admin("select status from public.teams where id = $1", [teamId]);
+    assert(t.rows[0].status === "fully_verified", `status ${t.rows[0].status}`);
+  });
+
+  let projectId;
+  await test("TEST 8  — the Team Leader submits the project after meeting eligibility", async () => {
+    await expectError(asUser(m2, "select public.submit_team_registration($1)", [teamId]), /Only the Team Leader/);
+    await asUser(leader, "select public.submit_team_registration($1)", [teamId]);
+    const p = await asUser(leader, "select public.save_project($1, $2) as id", [teamId, {
+      title: "Smart Irrigation Grid", problem_statement: "Water waste", proposed_solution: "Sensors + ML",
+      abstract: "An IoT irrigation system.", methodology: "Prototype with ESP32", development_stage: "working_prototype",
+      technologies: ["ESP32", "TensorFlow Lite"],
+    }]);
+    projectId = p.rows[0].id;
+    await expectError(asUser(leader, "select public.submit_project($1)", [projectId]), /abstract file|presentation file/);
+    for (const [kind, mime] of [["abstract", "application/pdf"], ["presentation", "application/pdf"]]) {
+      const path = `${teamId}/${crypto.randomUUID()}.pdf`;
+      await admin("insert into storage.objects (bucket_id, name, metadata) values ('project-files', $1, $2)", [path, { size: 50000 }]);
+      await asUser(leader, "select public.register_project_file($1, $2, $3, 'f.pdf', $4, 50000)", [projectId, kind, path, mime]);
+    }
+    await expectError(asUser(m2, "select public.submit_project($1)", [projectId]), /Only the Team Leader/);
+    const s = await asUser(leader, "select public.submit_project($1) as r", [projectId]);
+    assert(s.rows[0].r.submission_code === "PEIP-SUB-2026-0001", JSON.stringify(s.rows[0].r));
+    const v = await asUser(m3, "select count(*)::int as n from public.project_submissions where project_id = $1", [projectId]);
+    assert(v.rows[0].n === 1, "submission history not visible to team");
+  });
+
+  await test("Member changes are locked after registration submission (unless an admin unlocks)", async () => {
+    await expectError(asUser(leader, "select public.remove_team_member($1, $2, 'test')", [teamId, m4]), /Member changes are closed/);
+  });
+
+  await test("TEST 10 — an administrator reviews, approves, rejects and shortlists teams", async () => {
+    await expectError(asUser(superAdmin, "select public.admin_review_team($1, 'approve', null)", [team2Id]), /Only submitted/);
+    await asUser(superAdmin, "select public.admin_review_team($1, 'request_correction', 'Please fix the department name')", [teamId]);
+    let t = await admin("select status from public.teams where id = $1", [teamId]);
+    assert(t.rows[0].status === "requires_correction", t.rows[0].status);
+    await asUser(leader, "select public.submit_team_registration($1)", [teamId]);
+    await asUser(superAdmin, "select public.admin_review_team($1, 'approve', 'Welcome aboard')", [teamId]);
+    await asUser(superAdmin, "select public.admin_review_team($1, 'reject', 'Incomplete team composition')", [team2Id]);
+    t = await admin("select (select status from public.teams where id = $1) a, (select status from public.teams where id = $2) b", [teamId, team2Id]);
+    assert(t.rows[0].a === "approved" && t.rows[0].b === "rejected", JSON.stringify(t.rows[0]));
+    await asUser(superAdmin, "select public.admin_update_project($1, $2)", [projectId, { status: "shortlisted" }]);
+    const s = await admin("select is_shortlisted from public.teams where id = $1", [teamId]);
+    assert(s.rows[0].is_shortlisted === true, "not shortlisted");
+    const mails = await admin("select count(*)::int n from public.email_outbox where template_key = 'shortlisted'");
+    assert(mails.rows[0].n === 4, `expected 4 shortlist emails, got ${mails.rows[0].n}`);
+  });
+
+  await test("TEST 9  — a jury member cannot access an unassigned project", async () => {
+    const round = (await admin("select id from public.competition_rounds order by sort_order limit 1")).rows[0].id;
+    const a = await asUser(superAdmin, "select public.admin_assign_jury($1, $2, $3) as id", [jury1, projectId, round]);
+    const assignmentId = a.rows[0].id;
+    const seen1 = await asUser(jury1, "select count(*)::int n from public.projects where id = $1", [projectId]);
+    const seen2 = await asUser(jury2, "select count(*)::int n from public.projects where id = $1", [projectId]);
+    assert(seen1.rows[0].n === 1 && seen2.rows[0].n === 0, `jury1 ${seen1.rows[0].n}, jury2 ${seen2.rows[0].n}`);
+    const files2 = await asUser(jury2, "select count(*)::int n from storage.objects where bucket_id = 'project-files'");
+    assert(files2.rows[0].n === 0, "unassigned jury can see project files");
+    await expectError(asUser(jury2, "select public.save_evaluation($1, '[]', null, true, false, null, false)", [assignmentId]), /not assigned/);
+    const crit = (await admin("select id, max_score from public.evaluation_criteria order by sort_order")).rows;
+    const scores = crit.map((c) => ({ criterion_id: c.id, score: 8 }));
+    await expectError(asUser(jury1, "select public.save_evaluation($1, $2, 'ok', false, false, null, true)", [assignmentId, scores]), /conflict-of-interest/);
+    const r = await asUser(jury1, "select public.save_evaluation($1, $2, 'Strong prototype', true, false, null, true) as r", [assignmentId, scores]);
+    assert(Number(r.rows[0].r.weighted_score) === 80, `weighted ${r.rows[0].r.weighted_score}`);
+    const other = await asUser(jury2, "select count(*)::int n from public.evaluations");
+    assert(other.rows[0].n === 0, "other jury scores leaked");
+    const rank = await asUser(superAdmin, "select overall_rank, average_score from public.project_rankings(null) where project_id = $1", [projectId]);
+    assert(Number(rank.rows[0].overall_rank) === 1, "ranking failed");
+  });
+
+  await test("TEST 11 — public results stay hidden until officially published", async () => {
+    await asUser(superAdmin, "select public.admin_upsert_result($1, 1, 'Winner', null)", [projectId]);
+    let r = await asUser("anon", "select count(*)::int n from public.public_results()");
+    let d = await asUser("anon", "select count(*)::int n from public.results");
+    assert(r.rows[0].n === 0 && d.rows[0].n === 0, "results visible before publishing");
+    await asUser(superAdmin, "select public.admin_publish_results(true)");
+    r = await asUser("anon", "select * from public.public_results()");
+    assert(r.rows.length === 1 && r.rows[0].team_name === "Innovation-X", JSON.stringify(r.rows));
+  });
+
+  await test("TEST 12 — a certificate ID can be verified publicly", async () => {
+    await expectError(asUser(superAdmin, "select public.issue_certificates($1, 'participation', null, null)", [team2Id]), /approved teams/);
+    const n = await asUser(superAdmin, "select public.issue_certificates($1, 'participation', null, null) as n", [teamId]);
+    assert(n.rows[0].n === 4, `issued ${n.rows[0].n}`);
+    const code = (await asUser(m3, "select certificate_code from public.certificates")).rows[0].certificate_code;
+    const own = await asUser(m3, "select count(*)::int n from public.certificates");
+    assert(own.rows[0].n === 1, "member should only see own certificate");
+    const v = await asUser("anon", "select public.verify_certificate($1) as v", [code.toLowerCase()]);
+    assert(v.rows[0].v.found && v.rows[0].v.valid && v.rows[0].v.recipient_name === "Chitra Member", JSON.stringify(v.rows[0].v));
+    const bad = await asUser("anon", "select public.verify_certificate('PEIP-CERT-2026-NOPE') as v");
+    assert(bad.rows[0].v.found === false, "fake certificate verified");
+  });
+
+  await test("TEST 13 — a team member cannot use administrator functionality", async () => {
+    await expectError(asUser(m2, "select public.admin_stats()"), /Staff access required/);
+    await expectError(asUser(m2, "select public.admin_review_team($1, 'approve', null)", [teamId]), /Administrator access required/);
+    await expectError(asUser(m2, "select public.admin_set_user_role($1, 'super_admin')", [m2]), /Administrator access required/);
+    await expectError(asUser(m2, "update public.users set role = 'super_admin' where id = $1", [m2]), /permission denied|not allowed/);
+    await expectError(asUser(m2, "update public.event_settings set results_published = false"), /./).catch(() => {});
+    const s = await admin("select results_published from public.event_settings");
+    assert(s.rows[0].results_published === true, "member changed settings");
+    const outbox = await asUser(m2, "select count(*)::int n from public.email_outbox");
+    assert(outbox.rows[0].n === 0, "member can read email outbox");
+    const audit = await asUser(m2, "select count(*)::int n from public.audit_logs where team_id is distinct from $1", [teamId]);
+    assert(audit.rows[0].n === 0, "member can read other audit logs");
+  });
+
+  await test("TEST 14 — a participant cannot access another participant's verification documents", async () => {
+    const meta = await asUser(m2, "select count(*)::int n from public.verification_documents where user_id <> $1", [m2]);
+    const objs = await asUser(m2, "select count(*)::int n from storage.objects where bucket_id = 'verification-documents' and name not like $1", [`${m2}/%`]);
+    const own = await asUser(m2, "select count(*)::int n from public.verification_documents where user_id = $1", [m2]);
+    const staff = await asUser(officer, "select count(*)::int n from storage.objects where bucket_id = 'verification-documents'");
+    assert(meta.rows[0].n === 0 && objs.rows[0].n === 0, "documents leaked to teammate");
+    assert(own.rows[0].n === 1 && staff.rows[0].n >= 5, "owner/staff access broken");
+  });
+
+  await test("Anonymous visitors cannot read private tables; public RPCs expose approved data only", async () => {
+    const t = await asUser("anon", "select count(*)::int n from public.teams");
+    const p = await asUser("anon", "select count(*)::int n from public.participant_profiles");
+    assert(t.rows[0].n === 0 && p.rows[0].n === 0, "anon can read private data");
+    const pub = await asUser("anon", "select public.public_team_info($1) as t", [teamCode]);
+    assert(pub.rows[0].t.name === "Innovation-X" && !("members" in pub.rows[0].t), "public team page wrong");
+    const rej = await asUser("anon", "select public.public_team_info('IEEE-PEIP-2026-0002') as t");
+    assert(rej.rows[0].t === null, "non-approved team exposed");
+  });
+
+  await test("Deadlines and registration lock are enforced server-side", async () => {
+    const late = await createUser("late@student.edu", "Late Student");
+    await asUser(superAdmin, "update public.event_settings set registration_closes_at = now() - interval '1 minute' where id = 1");
+    await expectError(asUser(late, "select public.create_team($1, $2, '[]')", [
+      { name: "Late Team", category_id: categoryId, college: "SU", department: "IT", academic_year: "First Year" },
+      profile("Late Student", "PRN050")]), /registration is currently closed/);
+    await asUser(superAdmin, "update public.event_settings set registration_closes_at = null, registration_open = false where id = 1");
+    await expectError(asUser(late, "select public.create_team($1, $2, '[]')", [
+      { name: "Late Team", category_id: categoryId, college: "SU", department: "IT", academic_year: "First Year" },
+      profile("Late Student", "PRN050")]), /registration is currently closed/);
+  });
+
+  await test("Rate limiter blocks after the configured number of attempts", async () => {
+    let last = true;
+    for (let i = 0; i < 4; i++) last = (await asUser("anon", "select public.check_rate_limit('login:1.2.3.4', 3, 600) as ok")).rows[0].ok;
+    assert(last === false, "rate limit not enforced");
+  });
+
+  await test("Every membership change is recorded in the audit log", async () => {
+    const r = await asUser(leader, "select action from public.audit_logs where team_id = $1 order by id", [teamId]);
+    const actions = r.rows.map((x) => x.action);
+    for (const a of ["team.created", "invitation.sent", "invitation.accepted", "member.added", "team.registration_submitted", "team.approve"]) {
+      assert(actions.includes(a), `missing audit action ${a}`);
+    }
+  });
+
+  console.log(results.join("\n"));
+  console.log(`\n${passed} passed, ${failed} failed`);
+  process.exit(failed ? 1 : 0);
+}
+
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
