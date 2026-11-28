@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { getCurrentUser } from "@/lib/auth";
+import { NOT_CONFIGURED_MESSAGE, isSupabaseConfigured } from "@/lib/env";
 import { friendlyError } from "@/lib/errors";
 import { flushOutboxSoon } from "@/lib/email";
 import { CONTENT_TABLES } from "@/lib/content-schema";
@@ -13,12 +14,14 @@ const ADMIN: AppRole[] = ["super_admin", "competition_admin"];
 const STAFF: AppRole[] = [...ADMIN, "verification_officer"];
 
 async function guard(roles: AppRole[]) {
+  if (!isSupabaseConfigured()) throw new Error("NOT_CONFIGURED");
   const user = await getCurrentUser();
   if (!user || !user.account.is_active || !roles.includes(user.account.role)) throw new Error("FORBIDDEN");
   return { user, supabase: await createClient() };
 }
 
 function fail(e: unknown): { ok: false; error: string } {
+  if (e instanceof Error && e.message === "NOT_CONFIGURED") return { ok: false, error: NOT_CONFIGURED_MESSAGE };
   if (e instanceof Error && e.message === "FORBIDDEN") return { ok: false, error: "You do not have permission to perform this action." };
   return { ok: false, error: friendlyError(e) };
 }

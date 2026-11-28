@@ -11,7 +11,7 @@ import { friendlyError } from "@/lib/errors";
 import { createInviteToken, hashToken } from "@/lib/tokens";
 import { flushOutboxSoon, sendTemplate } from "@/lib/email";
 import { rateLimit } from "@/lib/rate-limit";
-import { siteUrl } from "@/lib/env";
+import { NOT_CONFIGURED_MESSAGE, isSupabaseConfigured, siteUrl } from "@/lib/env";
 import { MIME_EXT, readObjectHead, signatureMatches, sanitizeFileName } from "@/lib/files";
 import { firstIssue, leaderSchema, memberSchema, teamSchema, mobileSchema } from "@/lib/validation";
 import { formatDateTime, str, bool } from "@/lib/utils";
@@ -32,12 +32,14 @@ async function sendInvitationEmail(inv: InvitePayload, rawToken: string) {
 }
 
 async function authed() {
+  if (!isSupabaseConfigured()) throw new Error("NOT_CONFIGURED");
   const user = await getCurrentUser();
   if (!user) throw new Error("AUTH");
   return { user, supabase: await createClient() };
 }
 
 function fail(e: unknown): { ok: false; error: string } {
+  if (e instanceof Error && e.message === "NOT_CONFIGURED") return { ok: false, error: NOT_CONFIGURED_MESSAGE };
   if (e instanceof Error && e.message === "AUTH") return { ok: false, error: "Your session has expired. Please sign in again." };
   return { ok: false, error: friendlyError(e) };
 }
@@ -229,6 +231,7 @@ export async function acceptInvitationAction(_: ActionResult | null, form: FormD
 }
 
 export async function declineInvitationAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  if (!isSupabaseConfigured()) return { ok: false, error: NOT_CONFIGURED_MESSAGE };
   try {
     const supabase = await createClient();
     if (!(await rateLimit("decline", 10, 600))) return { ok: false, error: "Too many attempts. Please try again later." };

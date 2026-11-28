@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/env";
 
 const BUCKETS = new Set(["verification-documents", "project-files"]);
 
@@ -8,6 +9,7 @@ const BUCKETS = new Set(["verification-documents", "project-files"]);
  * can never obtain a link to someone else's verification document.
  */
 export async function GET(request: NextRequest) {
+  if (!isSupabaseConfigured()) return NextResponse.json({ error: "Platform database not configured" }, { status: 503 });
   const bucket = request.nextUrl.searchParams.get("bucket") ?? "";
   const path = request.nextUrl.searchParams.get("path") ?? "";
   if (!BUCKETS.has(bucket) || !/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.[a-z]{2,5}$/.test(path)) {

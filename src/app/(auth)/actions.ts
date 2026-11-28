@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { siteUrl } from "@/lib/env";
+import { NOT_CONFIGURED_MESSAGE, isSupabaseConfigured, siteUrl } from "@/lib/env";
 import { rateLimit } from "@/lib/rate-limit";
 import { emailSchema, firstIssue, passwordSchema } from "@/lib/validation";
 import { safeNext, str } from "@/lib/utils";
@@ -11,6 +11,7 @@ import { homeForRole } from "@/lib/auth";
 import type { ActionResult, AppRole } from "@/lib/types";
 
 export async function signInAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  if (!isSupabaseConfigured()) return { ok: false, error: NOT_CONFIGURED_MESSAGE };
   const parsed = z.object({ email: emailSchema, password: z.string().min(1, "Enter your password.") }).safeParse({
     email: str(form, "email"), password: String(form.get("password") ?? ""),
   });
@@ -36,6 +37,7 @@ export async function signInAction(_: ActionResult | null, form: FormData): Prom
 }
 
 export async function signUpAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  if (!isSupabaseConfigured()) return { ok: false, error: NOT_CONFIGURED_MESSAGE };
   const schema = z
     .object({
       full_name: z.string().trim().min(3, "Enter your full name.").max(100),
@@ -72,6 +74,7 @@ export async function signUpAction(_: ActionResult | null, form: FormData): Prom
 }
 
 export async function verifyOtpAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  if (!isSupabaseConfigured()) return { ok: false, error: NOT_CONFIGURED_MESSAGE };
   const parsed = z.object({ email: emailSchema, token: z.string().trim().regex(/^\d{6,8}$/, "Enter the code from the email.") }).safeParse({
     email: str(form, "email"), token: str(form, "token"),
   });
@@ -84,6 +87,7 @@ export async function verifyOtpAction(_: ActionResult | null, form: FormData): P
 }
 
 export async function resendVerificationAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  if (!isSupabaseConfigured()) return { ok: false, error: NOT_CONFIGURED_MESSAGE };
   const parsed = emailSchema.safeParse(str(form, "email"));
   if (!parsed.success) return { ok: false, error: "Enter a valid email address." };
   if (!(await rateLimit("resend-verify", 3, 900, parsed.data))) return { ok: false, error: "Please wait a few minutes before requesting another email." };
@@ -94,6 +98,7 @@ export async function resendVerificationAction(_: ActionResult | null, form: For
 }
 
 export async function forgotPasswordAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  if (!isSupabaseConfigured()) return { ok: false, error: NOT_CONFIGURED_MESSAGE };
   const parsed = emailSchema.safeParse(str(form, "email"));
   if (!parsed.success) return { ok: false, error: "Enter a valid email address." };
   if (!(await rateLimit("forgot", 5, 3600)) || !(await rateLimit("forgot-email", 3, 3600, parsed.data))) {
@@ -105,6 +110,7 @@ export async function forgotPasswordAction(_: ActionResult | null, form: FormDat
 }
 
 export async function resetPasswordAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
+  if (!isSupabaseConfigured()) return { ok: false, error: NOT_CONFIGURED_MESSAGE };
   const parsed = z
     .object({ password: passwordSchema, confirm: z.string() })
     .refine((d) => d.password === d.confirm, { message: "Passwords do not match." })
@@ -119,6 +125,7 @@ export async function resetPasswordAction(_: ActionResult | null, form: FormData
 }
 
 export async function signOutAction() {
+  if (!isSupabaseConfigured()) redirect("/login");
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/login");

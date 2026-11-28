@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/env";
 import { safeNext } from "@/lib/utils";
 
 /**
@@ -23,6 +24,7 @@ function unwrapNext(raw: string | null, origin: string): string | null {
 
 /** Handles email confirmation, magic and recovery links (token_hash or PKCE code). */
 export async function GET(request: NextRequest) {
+  if (!isSupabaseConfigured()) return NextResponse.json({ error: "Platform database not configured" }, { status: 503 });
   const { searchParams, origin } = new URL(request.url);
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;

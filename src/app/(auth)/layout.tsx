@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { BrandMark, PartnerLogos } from "@/components/site/logos";
 import { getSettings } from "@/lib/data";
+import { NOT_CONFIGURED_MESSAGE, isSupabaseConfigured } from "@/lib/env";
+import { Alert } from "@/components/ui/misc";
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const s = await getSettings();
@@ -27,7 +29,10 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
           <Link href="/" className="rounded-xl bg-navy px-3 py-2"><BrandMark /></Link>
         </div>
         <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-8">
-          <div className="w-full max-w-md">{children}</div>
+          <div className="w-full max-w-md">
+            {!isSupabaseConfigured() ? <Alert tone="warning" title="Sign-in is not available yet" className="mb-6">{NOT_CONFIGURED_MESSAGE}</Alert> : null}
+            {children}
+          </div>
         </div>
       </main>
     </div>
