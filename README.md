@@ -1,1 +1,64 @@
-# Hackthon_IEEE
+# Project Exhibition & Innovation Pitch — Official Competition Platform
+
+**IEEE Student Branch, Sanjivani University · IEEE Region 10**
+*“From Ideas to Engineering Impact.”*
+
+A full-stack competition management platform: public event website, verified **four-member** team
+registration, individual email + institutional verification, project submission, jury evaluation,
+shortlisting, public results, certificates with public verification, notifications, analytics and exports.
+
+![Homepage](docs/screenshots/home-desktop.png)
+
+## Highlights
+
+| Area | What is implemented |
+|---|---|
+| Public site | Hero with live countdown (once a date is set), about, highlights, dynamic categories (placeholder until announced), 9-step process, timeline, weighted evaluation criteria, FAQ, announcements, showcase with search, results, certificate & team verification, privacy & terms |
+| Auth | Supabase Auth email/password, verification by link **or** 6-digit OTP, login, forgot/reset password, session refresh via `proxy.ts`, rate-limited server actions |
+| Roles | Super Administrator, Competition Administrator, Verification Officer, Jury/Evaluator, Team Leader, Team Member (leader/member derived from team membership) |
+| Four-member teams | Multi-step wizard (state preserved), atomic team + invitations creation, Team ID `IEEE-PEIP-2026-0001` (configurable), secure hashed invitation tokens, consent-based acceptance with matching verified email, resend/cancel/replace/leave, deadline locks, admin unlocks, full audit trail |
+| Verification | Email (synced from Supabase Auth) and institutional document review tracked **separately**; approve / reject / request resubmission with reviewer, timestamp, reason and notes; private storage with RLS |
+| Projects | Full registration form, drafts, direct-to-storage uploads with server-side magic-byte validation, required-file rules, deadline enforcement, versioned submissions, Submission ID, PDF receipt |
+| Jury | Assigned projects only, conflict-of-interest declaration, configurable criteria/weights/max scores, drafts, final submit, automatic weighted score, history; other jurors' scores hidden unless permitted |
+| Results | Rankings (overall & category-wise) with configurable tie-breaks, shortlisting, result entries, publish/unpublish control |
+| Certificates | Participation / Finalist / Winner / Special Recognition PDFs with official logos, QR & unique ID; issued only to approved, fully verified teams; public verification; revocation |
+| Communication | Transactional email outbox (Resend), editable branded templates, in-platform notification centre, scheduled announcements, deadline reminders via cron |
+| Admin | Overview stats & charts, analytics, team management & manual creation, verification desk, projects, jury, results, certificates, settings, content, users & roles, email templates, audit log, CSV exports |
+
+## Quick start
+
+```bash
+npm install
+cp .env.example .env.local        # fill in Supabase + Resend values
+# apply supabase/migrations/*.sql to your Supabase project (see docs/SETUP.md)
+npm run admin:init -- admin@your-domain.org "StrongPassw0rd" "Your Name"
+npm run dev
+```
+
+## Documentation
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — system architecture, database schema, roles, routes, UI design system
+- [docs/SETUP.md](docs/SETUP.md) — local setup, Supabase configuration, admin initialization
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — production deployment (Vercel + Supabase)
+- [docs/TESTING.md](docs/TESTING.md) — automated tests and the acceptance-test matrix
+- [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) — external services and required credentials
+
+## Tech stack
+
+Next.js 16 (App Router, Server Actions, `proxy.ts`) · React 19 · TypeScript · Tailwind CSS 4 · Framer Motion ·
+Lucide · Supabase (PostgreSQL, Auth, Storage, RLS) · Resend · Recharts · pdf-lib · qrcode · Zod.
+
+## Scripts
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` / `build` / `start` | Develop / build / serve |
+| `npm run typecheck` | TypeScript check |
+| `npm run test:db` | Runs all migrations in embedded PostgreSQL (PGlite) and executes the DB acceptance tests |
+| `npm run test:responsive` | Mobile / tablet / desktop overflow checks + screenshots (needs a running server and Chrome) |
+| `npm run admin:init` | Create or promote the first Super Administrator |
+
+## Branding
+
+Official marks in `public/brand/` (IEEE SB Sanjivani University, Sanjivani University, IEEE Region 10) were supplied
+by the organizers. Replace them there if updated artwork is issued.

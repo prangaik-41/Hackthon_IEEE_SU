@@ -12,3 +12,4 @@ coverage/
 next-env.d.ts
 tsconfig.tsbuildinfo
 tests/db/.pgdata/
+tests/tmp/

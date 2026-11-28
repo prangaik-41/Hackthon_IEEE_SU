@@ -1,0 +1,64 @@
+# Setup
+
+## Prerequisites
+- Node.js 20.9+ (tested with Node 24) and npm
+- A Supabase project (free tier works for development)
+- Optional: a Resend account with a verified sending domain
+
+## 1. Install
+```bash
+git clone https://github.com/prangaik-41/Hackthon_IEEE_SU.git
+cd Hackthon_IEEE_SU
+npm install
+cp .env.example .env.local
+```
+Fill in `.env.local` (see [INTEGRATIONS.md](INTEGRATIONS.md) for where each value comes from).
+
+## 2. Database
+Apply the migrations **in order** to your Supabase project. Either:
+
+- **Supabase CLI:** `npx supabase link --project-ref <ref>` then `npx supabase db push`, or
+- **SQL editor:** paste and run each file in `supabase/migrations/` from `…000001_schema.sql` to
+  `…000006_admin_helpers.sql`.
+
+The seed migration creates the settings row, the 9 process steps, timeline milestones (without dates),
+two rounds, the suggested evaluation criteria and weights, FAQ entries and email templates. No dates,
+prizes, eligibility claims or categories are invented.
+
+## 3. Supabase Auth configuration (Dashboard → Authentication)
+1. **URL configuration:** Site URL = your `NEXT_PUBLIC_SITE_URL`; add `http://localhost:3000/**` and your
+   production URL `/**` to Redirect URLs.
+2. **Email provider:** enable *Confirm email*. Minimum password length 8.
+3. **Email templates:** paste `supabase/templates/confirmation.html` into *Confirm signup*,
+   `recovery.html` into *Reset password* and `email_change.html` into *Change email address*. These send
+   both a link (`/auth/confirm?token_hash=…`) and a 6-digit code (used on `/verify-email`).
+4. **SMTP (recommended):** Project Settings → Auth → SMTP → use Resend SMTP (`smtp.resend.com`, port 465,
+   user `resend`, password = Resend API key) so auth emails share your verified domain and avoid the
+   default Supabase email rate limit.
+
+## 4. Admin account initialization
+Create the first Super Administrator (creates the account with a confirmed email if it does not exist):
+```bash
+npm run admin:init -- admin@your-domain.org "StrongPassw0rd!" "Organizer Name"
+```
+Alternative (SQL editor), for an account that already signed up:
+```sql
+update public.users set role = 'super_admin' where lower(email) = 'admin@your-domain.org';
+```
+Then sign in at `/login` → you land on `/admin`. Use **Users & Roles** to grant Competition
+Administrator, Verification Officer and Jury roles to other accounts (they must sign up first).
+
+## 5. First-time configuration checklist (Admin → …)
+1. **Event settings:** dates, venue, deadlines, contact email, social links, signatory, eligibility text,
+   then tick *Registration unlocked*.
+2. **Categories:** add and activate the official themes.
+3. **Rounds & Criteria:** confirm weights/max scores and tie-break order.
+4. **Timeline, Process & FAQ:** review public content.
+5. **Email templates:** adjust wording if desired.
+
+## 6. Run
+```bash
+npm run dev        # http://localhost:3000
+```
+Without email credentials, invitation links are shown to the Team Leader so the flow can be tested;
+other emails are recorded in the outbox as "skipped".

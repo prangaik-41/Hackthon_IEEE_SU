@@ -338,7 +338,7 @@ export function CtaSection() {
           <h2 className="text-3xl font-bold sm:text-4xl">Ready to turn your idea into impact?</h2>
           <p className="mt-2 max-w-xl text-blue-100">Assemble your four-member team, complete verification and register your project.</p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
           <Link href="/register-team" className={buttonClass("accent", "lg")}>Register your team <ArrowRight className="size-5" /></Link>
           <Link href="/rules" className={buttonClass("light", "lg")}><BadgeCheck className="size-5" /> Read the rules</Link>
         </div>

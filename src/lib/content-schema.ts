@@ -1,0 +1,95 @@
+// Field definitions shared by the generic admin content editor (UI) and its server action (validation).
+export type FieldType = "text" | "textarea" | "int" | "number" | "bool" | "datetime" | "select" | "uuid";
+export type FieldDef = { name: string; label: string; type: FieldType; required?: boolean; options?: { value: string; label: string }[]; hint?: string; wide?: boolean };
+export type TableDef = { table: string; title: string; order: string; labelField: string; fields: FieldDef[] };
+
+const ANNOUNCEMENT_CATEGORIES = ["general", "registration", "deadline", "verification", "shortlisting", "final_round", "results"].map((v) => ({ value: v, label: v.replace("_", " ") }));
+const AUDIENCES = [
+  { value: "public", label: "Public (everyone)" }, { value: "participants", label: "Team participants" },
+  { value: "leaders", label: "Team leaders" }, { value: "jury", label: "Jury" }, { value: "staff", label: "Organizing staff" },
+];
+
+export const CONTENT_TABLES: Record<string, TableDef> = {
+  competition_categories: {
+    table: "competition_categories", title: "Competition categories", order: "sort_order", labelField: "title",
+    fields: [
+      { name: "title", label: "Title", type: "text", required: true },
+      { name: "slug", label: "URL slug", type: "text", required: true, hint: "lowercase-with-hyphens" },
+      { name: "icon", label: "Icon", type: "select", required: true, options: ["Cpu", "BrainCircuit", "Bot", "CircuitBoard", "Zap", "Leaf", "HeartPulse", "Factory", "Car", "Satellite", "Battery", "Wifi", "Sprout", "Code2", "Globe2", "Microscope", "Wrench", "Lightbulb"].map((v) => ({ value: v, label: v })) },
+      { name: "sort_order", label: "Order", type: "int" },
+      { name: "description", label: "Description", type: "textarea", required: true, wide: true },
+      { name: "eligibility", label: "Eligibility requirements", type: "textarea", wide: true },
+      { name: "project_requirements", label: "Project requirements", type: "textarea", wide: true },
+      { name: "submission_requirements", label: "Submission requirements", type: "textarea", wide: true },
+      { name: "evaluation_notes", label: "Evaluation criteria notes", type: "textarea", wide: true },
+      { name: "image_url", label: "Image URL (https)", type: "text", wide: true },
+      { name: "is_active", label: "Active (visible to participants)", type: "bool" },
+    ],
+  },
+  timeline_events: {
+    table: "timeline_events", title: "Timeline", order: "sort_order", labelField: "title",
+    fields: [
+      { name: "title", label: "Title", type: "text", required: true },
+      { name: "sort_order", label: "Order", type: "int" },
+      { name: "starts_at", label: "Date / start (IST)", type: "datetime", hint: "Leave empty to show 'To be announced' (or the matching deadline from Event settings)." },
+      { name: "ends_at", label: "End (IST)", type: "datetime" },
+      { name: "description", label: "Description", type: "textarea", wide: true },
+      { name: "is_active", label: "Visible", type: "bool" },
+    ],
+  },
+  process_steps: {
+    table: "process_steps", title: "Competition process", order: "step_no", labelField: "title",
+    fields: [
+      { name: "step_no", label: "Step number", type: "int", required: true },
+      { name: "title", label: "Title", type: "text", required: true },
+      { name: "icon", label: "Icon", type: "select", options: ["UserPlus", "Users", "ShieldCheck", "ClipboardList", "Upload", "Scale", "ListChecks", "Presentation", "Trophy", "Rocket", "Award", "CalendarDays"].map((v) => ({ value: v, label: v })) },
+      { name: "description", label: "Description", type: "textarea", wide: true },
+      { name: "is_active", label: "Visible", type: "bool" },
+    ],
+  },
+  faqs: {
+    table: "faqs", title: "FAQs", order: "sort_order", labelField: "question",
+    fields: [
+      { name: "question", label: "Question", type: "text", required: true, wide: true },
+      { name: "answer", label: "Answer", type: "textarea", required: true, wide: true },
+      { name: "sort_order", label: "Order", type: "int" },
+      { name: "is_active", label: "Visible", type: "bool" },
+    ],
+  },
+  competition_rounds: {
+    table: "competition_rounds", title: "Competition rounds", order: "sort_order", labelField: "name",
+    fields: [
+      { name: "name", label: "Name", type: "text", required: true },
+      { name: "sort_order", label: "Order", type: "int" },
+      { name: "starts_at", label: "Starts (IST)", type: "datetime" },
+      { name: "ends_at", label: "Ends (IST)", type: "datetime" },
+      { name: "description", label: "Description", type: "textarea", wide: true },
+      { name: "is_active", label: "Active", type: "bool" },
+    ],
+  },
+  evaluation_criteria: {
+    table: "evaluation_criteria", title: "Evaluation criteria", order: "sort_order", labelField: "name",
+    fields: [
+      { name: "name", label: "Criterion", type: "text", required: true },
+      { name: "weight", label: "Weight (%)", type: "number", required: true, hint: "Relative weight; totals are normalised automatically." },
+      { name: "max_score", label: "Maximum score", type: "number", required: true },
+      { name: "sort_order", label: "Order", type: "int" },
+      { name: "round_id", label: "Round", type: "uuid", hint: "Empty = applies to all rounds" },
+      { name: "description", label: "Description", type: "textarea", wide: true },
+      { name: "is_active", label: "Active", type: "bool" },
+    ],
+  },
+  announcements: {
+    table: "announcements", title: "Announcements", order: "publish_at", labelField: "title",
+    fields: [
+      { name: "title", label: "Title", type: "text", required: true, wide: true },
+      { name: "category", label: "Type", type: "select", required: true, options: ANNOUNCEMENT_CATEGORIES },
+      { name: "audience", label: "Audience", type: "select", required: true, options: AUDIENCES },
+      { name: "publish_at", label: "Publish at (IST)", type: "datetime", hint: "Future time = scheduled publishing." },
+      { name: "body", label: "Message", type: "textarea", required: true, wide: true },
+      { name: "is_published", label: "Published", type: "bool" },
+      { name: "pinned", label: "Pinned", type: "bool" },
+      { name: "send_email", label: "Also email the audience (once, at publish time)", type: "bool" },
+    ],
+  },
+};
