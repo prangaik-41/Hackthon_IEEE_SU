@@ -1,0 +1,35 @@
+import Link from "next/link";
+import { BrandMark, PartnerLogos } from "@/components/site/logos";
+import { getSettings } from "@/lib/data";
+
+export default async function AuthLayout({ children }: { children: React.ReactNode }) {
+  const s = await getSettings();
+  return (
+    <div className="grid min-h-screen lg:grid-cols-[1fr_1.05fr]">
+      <aside className="relative hidden overflow-hidden bg-navy p-10 text-white lg:flex lg:flex-col lg:justify-between">
+        <div className="bg-grid animate-grid-pan pointer-events-none absolute inset-0" aria-hidden />
+        <div className="pointer-events-none absolute -bottom-40 -left-20 size-[480px] rounded-full bg-electric/30 blur-[110px]" aria-hidden />
+        <Link href="/" className="relative"><BrandMark /></Link>
+        <div className="relative">
+          <h2 className="text-4xl leading-tight font-bold">
+            PROJECT EXHIBITION
+            <span className="block text-gradient">&amp; INNOVATION PITCH</span>
+          </h2>
+          <p className="mt-4 max-w-md text-slate-300">{s.tagline} Build a verified four-member team, register your project and pitch it to an expert jury.</p>
+        </div>
+        <div className="relative">
+          <PartnerLogos />
+          <p className="mt-4 text-xs text-slate-500">{s.organizer} · {s.affiliation}</p>
+        </div>
+      </aside>
+      <main id="main" className="flex flex-col bg-light">
+        <div className="flex items-center justify-between p-5 lg:hidden">
+          <Link href="/" className="rounded-xl bg-navy px-3 py-2"><BrandMark /></Link>
+        </div>
+        <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-8">
+          <div className="w-full max-w-md">{children}</div>
+        </div>
+      </main>
+    </div>
+  );
+}

@@ -129,6 +129,13 @@ revoke insert, update, delete on public.teams, public.team_members, public.team_
   public.id_counters, public.rate_limits, public.sent_reminders, public.email_outbox
   from anon, authenticated;
 
+-- Invitation token hashes are never readable by clients (prevents teammates from
+-- acting on someone else's invitation link).
+revoke select on public.team_invitations from anon, authenticated;
+grant select (id, team_id, slot, invited_by, full_name, email, mobile, college, department, academic_year,
+  student_id, linkedin_url, status, expires_at, sent_count, last_sent_at, responded_at, response_note,
+  accepted_user_id, created_at) on public.team_invitations to authenticated;
+
 -- ---------- Function privileges ----------
 revoke execute on all functions in schema public from public, anon, authenticated;
 

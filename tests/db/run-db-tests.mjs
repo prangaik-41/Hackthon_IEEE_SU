@@ -160,6 +160,7 @@ async function main() {
     assert(r.rows.length === 3 && r.rows.every((x) => x.status === "pending"), JSON.stringify(r.rows));
     const info = await asUser("anon", "select public.get_invitation($1) as i", [inv2.t.hash]);
     assert(info.rows[0].i.team_code === teamCode, "invitation lookup by token failed");
+    await expectError(asUser(leader, "select token_hash from public.team_invitations where team_id = $1", [teamId]), /permission denied/);
     const bad = await asUser("anon", "select public.get_invitation($1) as i", ["0".repeat(64)]);
     assert(bad.rows[0].i === null, "unknown token must return nothing");
   });

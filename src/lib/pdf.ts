@@ -1,0 +1,199 @@
+import "server-only";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type PDFImage } from "pdf-lib";
+import QRCode from "qrcode";
+
+const NAVY = rgb(7 / 255, 20 / 255, 38 / 255);
+const BLUE = rgb(36 / 255, 107 / 255, 253 / 255);
+const CYAN = rgb(0, 212 / 255, 1);
+const ORANGE = rgb(1, 138 / 255, 53 / 255);
+const GREY = rgb(0.36, 0.42, 0.52);
+
+/** Standard PDF fonts are WinAnsi-encoded; replace characters they cannot draw. */
+function safe(text: string | null | undefined): string {
+  return (text ?? "")
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[\u2013\u2014]/g, "-")
+    .replace(/\u2026/g, "...")
+    .replace(/[^\x20-\x7E\xA0-\xFF]/g, "?");
+}
+
+async function loadLogo(doc: PDFDocument, file: string): Promise<PDFImage | null> {
+  try {
+    const bytes = await readFile(path.join(process.cwd(), "public", "brand", file));
+    return await doc.embedPng(bytes);
+  } catch {
+    return null;
+  }
+}
+
+function wrap(text: string, font: PDFFont, size: number, maxWidth: number): string[] {
+  const words = safe(text).split(/\s+/);
+  const lines: string[] = [];
+  let line = "";
+  for (const word of words) {
+    const candidate = line ? `${line} ${word}` : word;
+    if (font.widthOfTextAtSize(candidate, size) > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = candidate;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function centered(page: PDFPage, text: string, y: number, font: PDFFont, size: number, color = NAVY) {
+  const t = safe(text);
+  const w = font.widthOfTextAtSize(t, size);
+  page.drawText(t, { x: (page.getWidth() - w) / 2, y, size, font, color });
+}
+
+async function header(doc: PDFDocument, page: PDFPage, bold: PDFFont, regular: PDFFont, eventTitle: string, organizer: string) {
+  const { width, height } = page.getSize();
+  page.drawRectangle({ x: 0, y: height - 110, width, height: 110, color: NAVY });
+  page.drawRectangle({ x: 0, y: height - 113, width, height: 3, color: CYAN });
+  const sb = await loadLogo(doc, "ieee-sb.png");
+  const r10 = await loadLogo(doc, "ieee-r10-white.png");
+  if (sb) page.drawImage(sb, { x: 36, y: height - 96, width: 82, height: 82 });
+  if (r10) {
+    const w = 120;
+    page.drawImage(r10, { x: width - w - 36, y: height - 80, width: w, height: (w * r10.height) / r10.width });
+  }
+  page.drawText(safe(eventTitle), { x: 132, y: height - 52, size: 17, font: bold, color: rgb(1, 1, 1) });
+  page.drawText(safe(organizer), { x: 132, y: height - 72, size: 10, font: regular, color: rgb(0.7, 0.78, 0.9) });
+}
+
+function kv(page: PDFPage, rows: [string, string][], startY: number, bold: PDFFont, regular: PDFFont) {
+  let y = startY;
+  for (const [k, v] of rows) {
+    page.drawText(safe(k), { x: 56, y, size: 10, font: regular, color: GREY });
+    const lines = wrap(v || "-", bold, 11, 330);
+    lines.forEach((line, i) => page.drawText(line, { x: 220, y: y - i * 14, size: 11, font: bold, color: NAVY }));
+    y -= Math.max(1, lines.length) * 14 + 10;
+  }
+  return y;
+}
+
+export async function registrationConfirmationPdf(input: {
+  eventTitle: string; organizer: string; teamCode: string; teamName: string; category: string | null; college: string;
+  status: string; submittedAt: string; members: { slot: number; role: string; name: string; email: string; emailVerified: boolean; institution: string }[];
+  verifyUrl: string | null; generatedAt: string;
+}): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  doc.setTitle(`Registration Confirmation ${input.teamCode}`);
+  const page = doc.addPage([595, 842]);
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const regular = await doc.embedFont(StandardFonts.Helvetica);
+  await header(doc, page, bold, regular, input.eventTitle, input.organizer);
+  page.drawText("TEAM REGISTRATION CONFIRMATION", { x: 56, y: 690, size: 15, font: bold, color: BLUE });
+  let y = kv(page, [
+    ["Team ID", input.teamCode], ["Team Name", input.teamName], ["Category", input.category ?? "Not assigned"],
+    ["Institution", input.college], ["Registration Status", input.status], ["Submitted On", input.submittedAt],
+  ], 660, bold, regular);
+  y -= 6;
+  page.drawText("Team Members", { x: 56, y, size: 12, font: bold, color: NAVY });
+  y -= 20;
+  page.drawRectangle({ x: 50, y: y - 4, width: 495, height: 18, color: rgb(0.95, 0.96, 0.98) });
+  const cols = [56, 86, 150, 330, 420];
+  ["#", "Role", "Name", "Email", "Institution ID"].forEach((h, i) => page.drawText(h, { x: cols[i], y, size: 9, font: bold, color: GREY }));
+  y -= 20;
+  for (const m of input.members) {
+    page.drawText(String(m.slot), { x: cols[0], y, size: 9, font: regular, color: NAVY });
+    page.drawText(m.role, { x: cols[1], y, size: 9, font: regular, color: NAVY });
+    page.drawText(safe(m.name).slice(0, 32), { x: cols[2], y, size: 9, font: bold, color: NAVY });
+    page.drawText(m.emailVerified ? "Verified" : "Pending", { x: cols[3], y, size: 9, font: regular, color: m.emailVerified ? rgb(0.05, 0.55, 0.3) : ORANGE });
+    page.drawText(safe(m.institution), { x: cols[4], y, size: 9, font: regular, color: NAVY });
+    y -= 18;
+  }
+  if (input.verifyUrl) {
+    const png = await QRCode.toBuffer(input.verifyUrl, { margin: 1, width: 240, color: { dark: "#071426", light: "#FFFFFF" } });
+    const qr = await doc.embedPng(png);
+    page.drawImage(qr, { x: 56, y: 120, width: 110, height: 110 });
+    page.drawText("Scan to verify this approved team", { x: 180, y: 190, size: 10, font: bold, color: NAVY });
+    page.drawText(safe(input.verifyUrl), { x: 180, y: 174, size: 8, font: regular, color: GREY });
+  }
+  page.drawText(safe(`Generated ${input.generatedAt}. This document reflects the live registration record at the time of download.`), { x: 56, y: 60, size: 8, font: regular, color: GREY });
+  return doc.save();
+}
+
+export async function submissionReceiptPdf(input: {
+  eventTitle: string; organizer: string; submissionCode: string; version: number; submittedAt: string; teamCode: string;
+  teamName: string; projectTitle: string; category: string | null; files: { kind: string; file_name: string }[]; generatedAt: string;
+}): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  doc.setTitle(`Project Submission ${input.submissionCode}`);
+  const page = doc.addPage([595, 842]);
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const regular = await doc.embedFont(StandardFonts.Helvetica);
+  await header(doc, page, bold, regular, input.eventTitle, input.organizer);
+  page.drawText("PROJECT SUBMISSION CONFIRMATION", { x: 56, y: 690, size: 15, font: bold, color: BLUE });
+  let y = kv(page, [
+    ["Submission ID", input.submissionCode], ["Version", String(input.version)], ["Submitted On", input.submittedAt],
+    ["Team ID", input.teamCode], ["Team Name", input.teamName], ["Project Title", input.projectTitle], ["Category", input.category ?? "-"],
+  ], 660, bold, regular);
+  y -= 6;
+  page.drawText("Submitted documents", { x: 56, y, size: 12, font: bold, color: NAVY });
+  y -= 18;
+  for (const f of input.files) {
+    page.drawText(safe(`${f.kind.toUpperCase()}  -  ${f.file_name}`).slice(0, 90), { x: 64, y, size: 9, font: regular, color: NAVY });
+    y -= 14;
+    if (y < 90) break;
+  }
+  page.drawText(safe(`Generated ${input.generatedAt}.`), { x: 56, y: 60, size: 8, font: regular, color: GREY });
+  return doc.save();
+}
+
+export async function certificatePdf(input: {
+  eventTitle: string; organizer: string; affiliation: string; typeLabel: string; recipientName: string; teamName: string;
+  projectTitle: string | null; awardText: string | null; certificateCode: string; issueDate: string;
+  signatoryName: string | null; signatoryTitle: string | null; verifyUrl: string;
+}): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  doc.setTitle(`${input.typeLabel} - ${input.recipientName}`);
+  const page = doc.addPage([842, 595]);
+  const { width, height } = page.getSize();
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const regular = await doc.embedFont(StandardFonts.Helvetica);
+  const serif = await doc.embedFont(StandardFonts.TimesRomanBoldItalic);
+
+  page.drawRectangle({ x: 0, y: 0, width, height, color: rgb(0.985, 0.988, 1) });
+  page.drawRectangle({ x: 18, y: 18, width: width - 36, height: height - 36, borderColor: NAVY, borderWidth: 2 });
+  page.drawRectangle({ x: 26, y: 26, width: width - 52, height: height - 52, borderColor: CYAN, borderWidth: 0.8 });
+  page.drawRectangle({ x: 18, y: height - 30, width: width - 36, height: 12, color: NAVY });
+  page.drawRectangle({ x: 18, y: 18, width: width - 36, height: 6, color: BLUE });
+
+  const sb = await loadLogo(doc, "ieee-sb.png");
+  const su = await loadLogo(doc, "su-logo.png");
+  const r10 = await loadLogo(doc, "ieee-r10.png");
+  if (sb) page.drawImage(sb, { x: 60, y: height - 140, width: 86, height: 86 });
+  if (su) page.drawImage(su, { x: width / 2 - 45, y: height - 140, width: 90, height: (90 * su.height) / su.width });
+  if (r10) page.drawImage(r10, { x: width - 190, y: height - 115, width: 130, height: (130 * r10.height) / r10.width });
+
+  centered(page, input.typeLabel.toUpperCase(), height - 185, bold, 26, NAVY);
+  centered(page, `${input.eventTitle} ${new Date(input.issueDate).getFullYear()}`, height - 210, regular, 13, BLUE);
+  centered(page, "This is to certify that", height - 250, regular, 13, GREY);
+  centered(page, input.recipientName, height - 292, serif, 34, NAVY);
+  const lineW = 380;
+  page.drawLine({ start: { x: (width - lineW) / 2, y: height - 302 }, end: { x: (width + lineW) / 2, y: height - 302 }, thickness: 1, color: ORANGE });
+  const desc = input.awardText
+    ? `of team "${input.teamName}" is recognised for "${input.awardText}"${input.projectTitle ? ` for the project "${input.projectTitle}"` : ""}.`
+    : `of team "${input.teamName}" participated${input.projectTitle ? ` with the project "${input.projectTitle}"` : ""} in the ${input.eventTitle}, organized by the ${input.organizer} under ${input.affiliation}.`;
+  wrap(desc, regular, 13, 600).forEach((line, i) => centered(page, line, height - 335 - i * 19, regular, 13, NAVY));
+
+  const sigY = 110;
+  page.drawLine({ start: { x: width - 290, y: sigY }, end: { x: width - 80, y: sigY }, thickness: 0.8, color: NAVY });
+  page.drawText(safe(input.signatoryName || "Authorized Signatory"), { x: width - 290, y: sigY - 16, size: 11, font: bold, color: NAVY });
+  page.drawText(safe(input.signatoryTitle || input.organizer), { x: width - 290, y: sigY - 30, size: 9, font: regular, color: GREY });
+
+  const png = await QRCode.toBuffer(input.verifyUrl, { margin: 1, width: 200, color: { dark: "#071426", light: "#FFFFFF" } });
+  const qr = await doc.embedPng(png);
+  page.drawImage(qr, { x: 60, y: 52, width: 78, height: 78 });
+  page.drawText(safe(`Certificate ID: ${input.certificateCode}`), { x: 150, y: 104, size: 10, font: bold, color: NAVY });
+  page.drawText(safe(`Issued: ${input.issueDate}`), { x: 150, y: 89, size: 9, font: regular, color: GREY });
+  page.drawText(safe(`Verify: ${input.verifyUrl}`), { x: 150, y: 74, size: 8, font: regular, color: GREY });
+  return doc.save();
+}
