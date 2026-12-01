@@ -27,7 +27,8 @@ export async function createClient() {
  * outbox, cron jobs, public showcase image URLs and storage cleanup.
  */
 export function createAdminClient() {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // The Supabase <-> Vercel integration may provide the secret key under SUPABASE_SECRET_KEY.
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
   if (!key) return null;
   return createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, key, {
     auth: { persistSession: false, autoRefreshToken: false },
