@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
   const snapshot = version.snapshot as { title?: string };
   const pdf = await submissionReceiptPdf({
     eventTitle: settings.event_title,
-    organizer: `${settings.organizer} · ${settings.affiliation}`,
+    organizer: `${settings.event_subtitle} · ${settings.organizer}`,
     submissionCode: project.submission_code,
     version: version.version,
     submittedAt: formatDateTime(version.submitted_at),

@@ -85,7 +85,7 @@ export async function reviewDocumentAction(_: ActionResult | null, f: FormData) 
 }
 
 // ---------- Settings ----------
-const TEXT_SETTINGS = ["event_title", "tagline", "event_description", "organizer", "affiliation", "about_text", "eligibility_text", "rules_text", "prizes_text", "venue", "contact_email", "contact_phone", "contact_address", "signatory_name", "signatory_title", "team_id_prefix", "submission_id_prefix", "certificate_id_prefix"];
+const TEXT_SETTINGS = ["event_title", "event_subtitle", "tagline", "event_description", "organizer", "affiliation", "about_text", "eligibility_text", "rules_text", "prizes_text", "venue", "contact_email", "contact_phone", "contact_address", "signatory_name", "signatory_title", "team_id_prefix", "submission_id_prefix", "certificate_id_prefix"];
 const DATE_SETTINGS = ["event_date", "event_end_date", "registration_opens_at", "registration_closes_at", "member_change_deadline", "verification_deadline", "project_submission_deadline"];
 const BOOL_SETTINGS = ["registration_open", "require_institutional_verification", "leader_only_project_submission", "require_team_approval_for_project", "allow_resubmission", "jury_can_view_team_details", "jury_can_view_other_scores"];
 const INT_SETTINGS = ["edition_year", "invitation_expiry_days", "max_id_document_mb", "max_project_file_mb", "current_stage"];
@@ -95,7 +95,7 @@ export async function updateSettingsAction(_: ActionResult | null, f: FormData):
     const { supabase, user } = await guard(ADMIN);
     const patch: Record<string, unknown> = { updated_by: user.id };
     for (const k of TEXT_SETTINGS) if (f.has(k)) patch[k] = str(f, k) || null;
-    for (const k of ["event_title", "tagline", "event_description", "organizer", "affiliation", "team_id_prefix", "submission_id_prefix", "certificate_id_prefix"]) {
+    for (const k of ["event_title", "event_subtitle", "tagline", "event_description", "organizer", "affiliation", "team_id_prefix", "submission_id_prefix", "certificate_id_prefix"]) {
       if (f.has(k) && !str(f, k)) return { ok: false, error: `${k.replace(/_/g, " ")} is required.` };
     }
     for (const k of ["team_id_prefix", "submission_id_prefix", "certificate_id_prefix"]) if (f.has(k)) patch[k] = str(f, k).toUpperCase();

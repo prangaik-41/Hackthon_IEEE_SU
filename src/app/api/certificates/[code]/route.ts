@@ -19,6 +19,7 @@ export async function GET(_: NextRequest, { params }: { params: Promise<{ code: 
   const settings = await getSettings();
   const pdf = await certificatePdf({
     eventTitle: settings.event_title,
+    eventSubtitle: settings.event_subtitle,
     organizer: settings.organizer,
     affiliation: settings.affiliation,
     typeLabel: CERTIFICATE_TYPE[cert.type as CertificateType],

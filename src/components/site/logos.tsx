@@ -27,8 +27,8 @@ export function LogoCluster({ className, showTitle = true, compact = false }: { 
       <Image src="/brand/ieee-sdg-club.png" alt="IEEE SDG Club, Sanjivani University" width={48} height={48} priority className={round} />
       {showTitle ? (
         <span className="ml-1 hidden border-l border-white/15 pl-3 leading-tight 2xl:block">
-          <span className="block font-display text-[13px] font-bold tracking-wide text-white">PROJECT EXHIBITION</span>
-          <span className="block text-[11px] font-semibold tracking-[0.18em] text-flame uppercase">&amp; Innovation Pitch</span>
+          <span className="block font-display text-[14px] font-extrabold tracking-wide text-white">IEEE <span className="text-flame">INNOVATE</span> 2026</span>
+          <span className="block text-[10px] font-semibold tracking-[0.12em] text-slate-300 uppercase">Section-Level Exhibition &amp; Pitch</span>
         </span>
       ) : null}
     </span>
@@ -40,15 +40,15 @@ export function BrandMark({ className }: { dark?: boolean; className?: string })
   return <LogoCluster className={className} showTitle={false} compact />;
 }
 
-export function PartnerLogos({ className }: { className?: string }) {
+export function PartnerLogos({ className, compact = false }: { className?: string; compact?: boolean }) {
   return (
-    <div className={cn("flex flex-wrap items-center gap-x-5 gap-y-4", className)}>
-      <span className="grid h-16 place-items-center rounded-xl bg-white px-3 py-1.5">
-        <Image src="/brand/su-logo.png" alt="Sanjivani University" width={60} height={56} className="h-13 w-auto" />
+    <div className={cn("flex flex-wrap items-center", compact ? "gap-x-3 gap-y-3" : "gap-x-5 gap-y-4", className)}>
+      <span className={cn("grid place-items-center rounded-xl bg-white", compact ? "h-12 px-2 py-1" : "h-16 px-3 py-1.5")}>
+        <Image src="/brand/su-logo.png" alt="Sanjivani University" width={60} height={56} className={cn("w-auto", compact ? "h-10" : "h-13")} />
       </span>
-      <Image src="/brand/ieee-r10-sac-white.png" alt="IEEE Region 10 Student Activities Committee" width={1014} height={220} className="h-11 w-auto" />
-      <Image src="/brand/ieee-sb.png" alt="IEEE Student Branch, Sanjivani University" width={64} height={64} className="size-14" />
-      <Image src="/brand/ieee-sdg-club.png" alt="IEEE SDG Club, Sanjivani University" width={64} height={64} className="size-14" />
+      <Image src="/brand/ieee-r10-sac-white.png" alt="IEEE Region 10 Student Activities Committee" width={1014} height={220} className={cn("w-auto", compact ? "h-8" : "h-11")} />
+      <Image src="/brand/ieee-sb.png" alt="IEEE Student Branch, Sanjivani University" width={64} height={64} className={compact ? "size-11" : "size-14"} />
+      <Image src="/brand/ieee-sdg-club.png" alt="IEEE SDG Club, Sanjivani University" width={64} height={64} className={compact ? "size-11" : "size-14"} />
     </div>
   );
 }

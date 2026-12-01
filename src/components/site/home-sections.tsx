@@ -36,6 +36,17 @@ export function buildTrack(settings: EventSettings, rounds: Round[]): TrackStage
   ];
 }
 
+/** Renders "IEEE INNOVATE 2026" with the middle word in the flame gradient. */
+export function EventTitle({ title }: { title: string }) {
+  const parts = title.trim().split(/\s+/);
+  if (parts.length < 3) return <>{title}</>;
+  return (
+    <>
+      {parts[0]} <span className="text-flame">{parts.slice(1, -1).join(" ")}</span> {parts[parts.length - 1]}
+    </>
+  );
+}
+
 export function HeroSection({ settings, registration, events, rounds }: { settings: EventSettings; registration: { open: boolean; label: string }; events: PastEvent[]; rounds: Round[] }) {
   const showCountdown = settings.event_date && new Date(settings.event_date).getTime() > Date.now();
   const backdrop = events.flatMap((e) => (e.cover_image ? [{ src: e.cover_image, alt: e.title }] : [])).slice(0, 6);
@@ -53,9 +64,14 @@ export function HeroSection({ settings, registration, events, rounds }: { settin
               <Sparkles className="size-3.5" /> {settings.organizer} · {settings.affiliation}
             </span>
           </div>
-          <h1 className="text-[2.2rem] leading-[1.04] font-extrabold sm:text-6xl lg:text-[3.4rem] xl:text-[3.9rem] 2xl:text-[4.4rem] [@media(min-width:1024px)_and_(max-height:820px)]:text-[3.1rem]">
-            PROJECT EXHIBITION
-            <span className="text-flame block">&amp; INNOVATION PITCH</span>
+          <h1 className="leading-[1.02] font-extrabold">
+            <span className="sr-only">{settings.event_title} — {settings.event_subtitle}</span>
+            <span aria-hidden className="block text-[2.6rem] sm:text-7xl lg:text-[3.5rem] lg:whitespace-nowrap xl:text-[4rem] 2xl:text-[4.6rem] [@media(min-width:1024px)_and_(max-height:820px)]:text-[3.4rem]">
+              <EventTitle title={settings.event_title} />
+            </span>
+            <span aria-hidden className="mt-3 block font-display text-[15px] font-bold tracking-[0.08em] text-white/90 uppercase sm:text-lg lg:text-[1.05rem] xl:text-[1.2rem] 2xl:text-[1.35rem] [@media(min-width:1024px)_and_(max-height:820px)]:text-base">
+              {settings.event_subtitle}
+            </span>
           </h1>
           <p className="mt-5 font-display text-lg font-semibold text-cyan sm:text-2xl lg:mt-4 lg:text-xl xl:text-2xl [@media(min-width:1024px)_and_(max-height:820px)]:mt-3">“{settings.tagline.replace(/^"|"$/g, "")}”</p>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg lg:text-base xl:text-lg [@media(min-width:1024px)_and_(max-height:820px)]:mt-3 [@media(min-width:1024px)_and_(max-height:820px)]:text-[15px]">{settings.event_description}</p>

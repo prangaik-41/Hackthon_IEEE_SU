@@ -1,4 +1,6 @@
-# Project Exhibition & Innovation Pitch — Official Competition Platform
+# IEEE INNOVATE 2026 — Section-Level Project Exhibition & Innovation Pitch
+
+Official competition platform.
 
 **IEEE Student Branch, Sanjivani University · IEEE Region 10**
 *“From Ideas to Engineering Impact.”*

@@ -16,7 +16,7 @@ export async function GET() {
   const settings = await getSettings();
   const pdf = await registrationConfirmationPdf({
     eventTitle: settings.event_title,
-    organizer: `${settings.organizer} · ${settings.affiliation}`,
+    organizer: `${settings.event_subtitle} · ${settings.organizer}`,
     teamCode: ctx.team.team_code,
     teamName: ctx.team.name,
     category: ctx.categoryTitle,

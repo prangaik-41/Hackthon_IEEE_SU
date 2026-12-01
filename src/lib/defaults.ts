@@ -3,7 +3,8 @@ import type { Criterion, EventSettings, ProcessStep, Round, TimelineEvent } from
 /** Fallback used only when the database is unreachable or not yet configured. */
 export const DEFAULT_SETTINGS: EventSettings = {
   id: 1,
-  event_title: "Project Exhibition & Innovation Pitch",
+  event_title: "IEEE INNOVATE 2026",
+  event_subtitle: "Section-Level Project Exhibition & Innovation Pitch",
   tagline: "From Ideas to Engineering Impact.",
   event_description:
     "An innovation-driven platform that brings together student innovators to present their engineering projects, demonstrate practical solutions and pitch technologies with the potential to create meaningful real-world impact.",

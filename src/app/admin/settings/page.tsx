@@ -27,6 +27,7 @@ export default async function SettingsPage() {
           <CardHeader title="Event identity" />
           <CardBody className="grid gap-4 sm:grid-cols-2">
             <Field label="Event title" htmlFor="event_title" required><Input id="event_title" name="event_title" defaultValue={s.event_title} required /></Field>
+            <Field label="Subtitle" htmlFor="event_subtitle" required><Input id="event_subtitle" name="event_subtitle" defaultValue={s.event_subtitle} required /></Field>
             <Field label="Tagline" htmlFor="tagline" required><Input id="tagline" name="tagline" defaultValue={s.tagline} required /></Field>
             <Field label="Event description" htmlFor="event_description" required className="sm:col-span-2"><Textarea id="event_description" name="event_description" defaultValue={s.event_description} required /></Field>
             <Field label="Organizer" htmlFor="organizer" required><Input id="organizer" name="organizer" defaultValue={s.organizer} required /></Field>

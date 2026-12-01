@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BrandMark, PartnerLogos } from "@/components/site/logos";
 import { getSettings } from "@/lib/data";
+import { EventTitle } from "@/components/site/home-sections";
 import { NOT_CONFIGURED_MESSAGE, isSupabaseConfigured } from "@/lib/env";
 import { Alert } from "@/components/ui/misc";
 
@@ -13,10 +14,8 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <div className="pointer-events-none absolute -bottom-40 -left-20 size-[480px] rounded-full bg-electric/30 blur-[110px]" aria-hidden />
         <Link href="/" className="relative"><BrandMark /></Link>
         <div className="relative">
-          <h2 className="text-4xl leading-tight font-bold">
-            PROJECT EXHIBITION
-            <span className="block text-gradient">&amp; INNOVATION PITCH</span>
-          </h2>
+          <h2 className="text-5xl leading-tight font-extrabold"><EventTitle title={s.event_title} /></h2>
+          <p className="mt-2 font-display text-lg font-semibold tracking-wide text-white/90 uppercase">{s.event_subtitle}</p>
           <p className="mt-4 max-w-md text-slate-300">{s.tagline} Build a verified four-member team, register your project and pitch it to an expert jury.</p>
         </div>
         <div className="relative">

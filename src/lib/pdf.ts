@@ -181,7 +181,7 @@ export async function submissionReceiptPdf(input: {
 }
 
 export async function certificatePdf(input: {
-  eventTitle: string; organizer: string; affiliation: string; typeLabel: string; recipientName: string; teamName: string;
+  eventTitle: string; eventSubtitle?: string | null; organizer: string; affiliation: string; typeLabel: string; recipientName: string; teamName: string;
   projectTitle: string | null; awardText: string | null; certificateCode: string; issueDate: string;
   signatoryName: string | null; signatoryTitle: string | null; verifyUrl: string;
 }): Promise<Uint8Array> {
@@ -220,14 +220,15 @@ export async function certificatePdf(input: {
   }
 
   centered(page, input.typeLabel.toUpperCase(), height - 185, bold, 26, NAVY);
-  centered(page, `${input.eventTitle} ${new Date(input.issueDate).getFullYear()}`, height - 210, regular, 13, BLUE);
-  centered(page, "This is to certify that", height - 250, regular, 13, GREY);
+  centered(page, input.eventTitle, height - 208, bold, 14, BLUE);
+  if (input.eventSubtitle) centered(page, input.eventSubtitle, height - 224, regular, 10.5, GREY);
+  centered(page, "This is to certify that", height - 254, regular, 13, GREY);
   centered(page, input.recipientName, height - 292, serif, 34, NAVY);
   const lineW = 380;
   page.drawLine({ start: { x: (width - lineW) / 2, y: height - 302 }, end: { x: (width + lineW) / 2, y: height - 302 }, thickness: 1, color: ORANGE });
   const desc = input.awardText
     ? `of team "${input.teamName}" is recognised for "${input.awardText}"${input.projectTitle ? ` for the project "${input.projectTitle}"` : ""}.`
-    : `of team "${input.teamName}" participated${input.projectTitle ? ` with the project "${input.projectTitle}"` : ""} in the ${input.eventTitle}, organized by the ${input.organizer} under ${input.affiliation}.`;
+    : `of team "${input.teamName}" participated${input.projectTitle ? ` with the project "${input.projectTitle}"` : ""} in ${input.eventTitle}${input.eventSubtitle ? ` — ${input.eventSubtitle}` : ""}, organized by the ${input.organizer} under ${input.affiliation}.`;
   wrap(desc, regular, 13, 600).forEach((line, i) => centered(page, line, height - 335 - i * 19, regular, 13, NAVY));
 
   const sigY = 110;

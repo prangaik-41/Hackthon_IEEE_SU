@@ -60,13 +60,13 @@ async function loadContext() {
     admin.from("event_settings").select("event_title, organizer").eq("id", 1).single(),
     admin.from("email_templates").select("key, subject, body_html"),
   ]);
-  return { admin, settings: settings ?? { event_title: "Project Exhibition & Innovation Pitch", organizer: "IEEE Student Branch, Sanjivani University" }, templates: (templates ?? []) as TemplateRow[] };
+  return { admin, settings: settings ?? { event_title: "IEEE INNOVATE 2026", organizer: "IEEE Student Branch, Sanjivani University" }, templates: (templates ?? []) as TemplateRow[] };
 }
 
 /** Sends a template directly (used for invitation emails, which carry a secret link). */
 export async function sendTemplate(key: string, to: string, vars: Record<string, unknown>, cta?: { url: string; label: string }) {
   const ctx = await loadContext();
-  const eventTitle = ctx?.settings.event_title ?? "Project Exhibition & Innovation Pitch";
+  const eventTitle = ctx?.settings.event_title ?? "IEEE INNOVATE 2026";
   const organizer = ctx?.settings.organizer ?? "IEEE Student Branch, Sanjivani University";
   const tpl = ctx?.templates.find((t) => t.key === key);
   const allVars = { event_title: eventTitle, ...vars };

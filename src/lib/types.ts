@@ -12,6 +12,7 @@ export type CertificateType = "participation" | "finalist" | "winner" | "special
 export interface EventSettings {
   id: number;
   event_title: string;
+  event_subtitle: string;
   tagline: string;
   event_description: string;
   organizer: string;
