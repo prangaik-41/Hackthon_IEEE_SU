@@ -58,20 +58,22 @@ async function header(doc: PDFDocument, page: PDFPage, bold: PDFFont, regular: P
   page.drawRectangle({ x: 0, y: height - 113, width, height: 3, color: CYAN });
   const su = await loadLogo(doc, "su-logo.png");
   const sb = await loadLogo(doc, "ieee-sb.png");
+  const sdg = await loadLogo(doc, "ieee-sdg-club.png");
   const r10 = await loadLogo(doc, "ieee-r10-sac-white.png");
   if (su) {
-    page.drawRectangle({ x: 30, y: height - 96, width: 76, height: 82, color: rgb(1, 1, 1) });
-    const sw = 64;
-    page.drawImage(su, { x: 36, y: height - 92, width: sw, height: (sw * su.height) / su.width });
+    page.drawRectangle({ x: 28, y: height - 92, width: 66, height: 72, color: rgb(1, 1, 1) });
+    const sw = 56;
+    page.drawImage(su, { x: 33, y: height - 88, width: sw, height: (sw * su.height) / su.width });
   }
-  if (sb) page.drawImage(sb, { x: 114, y: height - 92, width: 74, height: 74 });
+  if (sb) page.drawImage(sb, { x: 101, y: height - 90, width: 66, height: 66 });
+  if (sdg) page.drawImage(sdg, { x: 173, y: height - 90, width: 66, height: 66 });
   if (r10) {
-    const w = 132;
-    page.drawImage(r10, { x: width - w - 30, y: height - 70, width: w, height: (w * r10.height) / r10.width });
+    const w = 118;
+    page.drawImage(r10, { x: width - w - 28, y: height - 68, width: w, height: (w * r10.height) / r10.width });
   }
   // Title sits between the left logos and the Region 10 mark; wrap it so it never overlaps.
-  const textX = 198;
-  const maxW = width - 30 - 132 - 14 - textX;
+  const textX = 250;
+  const maxW = width - 28 - 118 - 12 - textX;
   const titleLines = wrap(eventTitle, bold, 14, maxW).slice(0, 2);
   const orgLines = wrap(organizer, regular, 8, maxW).slice(0, 2);
   let ty = height - 34 - (titleLines.length === 1 ? 10 : 0);
@@ -187,9 +189,11 @@ export async function certificatePdf(input: {
 
   const su = await loadLogo(doc, "su-logo.png");
   const sb = await loadLogo(doc, "ieee-sb.png");
+  const sdg = await loadLogo(doc, "ieee-sdg-club.png");
   const r10 = await loadLogo(doc, "ieee-r10-sac.png");
   if (su) page.drawImage(su, { x: 60, y: height - 142, width: 92, height: (92 * su.height) / su.width });
-  if (sb) page.drawImage(sb, { x: width / 2 - 43, y: height - 138, width: 86, height: 86 });
+  if (sb) page.drawImage(sb, { x: width / 2 - 88, y: height - 138, width: 82, height: 82 });
+  if (sdg) page.drawImage(sdg, { x: width / 2 + 6, y: height - 138, width: 82, height: 82 });
   if (r10) page.drawImage(r10, { x: width - 230, y: height - 112, width: 170, height: (170 * r10.height) / r10.width });
 
   centered(page, input.typeLabel.toUpperCase(), height - 185, bold, 26, NAVY);

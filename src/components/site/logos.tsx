@@ -3,7 +3,8 @@ import { cn } from "@/lib/utils";
 
 /**
  * Official marks, in order: Sanjivani University (on a white plate so the crest keeps its colours),
- * IEEE Student Branch Sanjivani University, and IEEE Region 10 Student Activities Committee.
+ * IEEE Student Branch Sanjivani University, IEEE SDG Club Sanjivani University, and
+ * IEEE Region 10 Student Activities Committee.
  */
 export function LogoCluster({ className, showTitle = true, compact = false }: { className?: string; showTitle?: boolean; compact?: boolean }) {
   return (
@@ -12,6 +13,7 @@ export function LogoCluster({ className, showTitle = true, compact = false }: { 
         <Image src="/brand/su-logo.png" alt="Sanjivani University" width={52} height={48} priority className={cn("w-auto", compact ? "h-7" : "h-8 sm:h-9")} />
       </span>
       <Image src="/brand/ieee-sb.png" alt="IEEE Student Branch, Sanjivani University" width={48} height={48} priority className={cn("shrink-0 rounded-full ring-2 ring-white/15", compact ? "size-9" : "size-10 sm:size-11")} />
+      <Image src="/brand/ieee-sdg-club.png" alt="IEEE SDG Club, Sanjivani University" width={48} height={48} priority className={cn("shrink-0 rounded-full ring-2 ring-white/15", compact ? "size-9" : "size-10 sm:size-11")} />
       <Image
         src="/brand/ieee-r10-sac-white.png"
         alt="IEEE Region 10 Student Activities Committee"
@@ -42,6 +44,7 @@ export function PartnerLogos({ className }: { className?: string }) {
         <Image src="/brand/su-logo.png" alt="Sanjivani University" width={60} height={56} className="h-13 w-auto" />
       </span>
       <Image src="/brand/ieee-sb.png" alt="IEEE Student Branch, Sanjivani University" width={64} height={64} className="size-14" />
+      <Image src="/brand/ieee-sdg-club.png" alt="IEEE SDG Club, Sanjivani University" width={64} height={64} className="size-14" />
       <Image src="/brand/ieee-r10-sac-white.png" alt="IEEE Region 10 Student Activities Committee" width={1014} height={220} className="h-11 w-auto" />
     </div>
   );
