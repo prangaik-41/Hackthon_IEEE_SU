@@ -4,6 +4,7 @@ import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/misc";
 import { buttonClass } from "@/components/ui/button";
 import { getFaqs, getSettings } from "@/lib/data";
+import { StudentContactCards } from "@/components/site/student-contacts";
 
 export const metadata = { title: "Help and Support" };
 
@@ -13,10 +14,15 @@ export default async function HelpPage() {
     <div className="space-y-6">
       <PageHeader title="Help and Support" />
       <Card>
-        <CardHeader title="Contact the organizing committee" />
-        <CardBody className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted">{settings.contact_email ? `Email ${settings.contact_email}. Include your Team ID in every message.` : "The official support email will be published soon."}</p>
-          {settings.contact_email ? <a href={`mailto:${settings.contact_email}?subject=${encodeURIComponent("Support request")}`} className={buttonClass("primary", "sm")}><Mail className="size-4" /> Email support</a> : null}
+        <CardHeader title="Contact our student members" description="Call or WhatsApp for quick help. Please mention your Team ID." />
+        <CardBody>
+          <StudentContactCards contacts={settings.student_contacts ?? []} />
+          {settings.contact_email ? (
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+              <p className="text-sm text-muted">Official email: {settings.contact_email}</p>
+              <a href={`mailto:${settings.contact_email}?subject=${encodeURIComponent("Support request")}`} className={buttonClass("primary", "sm")}><Mail className="size-4" /> Email support</a>
+            </div>
+          ) : null}
         </CardBody>
       </Card>
       <Card>

@@ -95,6 +95,10 @@ export default async function SettingsPage() {
             <Field label="Official contact email" htmlFor="contact_email"><Input id="contact_email" name="contact_email" type="email" defaultValue={s.contact_email ?? ""} /></Field>
             <Field label="Contact phone" htmlFor="contact_phone"><Input id="contact_phone" name="contact_phone" defaultValue={s.contact_phone ?? ""} /></Field>
             <Field label="Address" htmlFor="contact_address" className="sm:col-span-2"><Input id="contact_address" name="contact_address" defaultValue={s.contact_address ?? ""} /></Field>
+            <Field label="Student member contacts" htmlFor="student_contacts_text" className="sm:col-span-2" hint="One per line: Name | email (optional) | phone. Shown on the Contact page, footer and Help & Support.">
+              <Textarea id="student_contacts_text" name="student_contacts_text" rows={6} className="font-mono text-xs"
+                defaultValue={(s.student_contacts ?? []).map((c) => [c.name, c.email ?? "", c.phone ?? ""].join(" | ")).join("\n")} />
+            </Field>
             {(["linkedin", "instagram", "youtube", "twitter", "website"] as const).map((k) => (
               <Field key={k} label={`${k[0].toUpperCase()}${k.slice(1)} URL`} htmlFor={`social_${k}`}><Input id={`social_${k}`} name={`social_${k}`} type="url" placeholder="https://" defaultValue={s.social_links?.[k] ?? ""} /></Field>
             ))}

@@ -114,6 +114,17 @@ export async function updateSettingsAction(_: ActionResult | null, f: FormData):
       }
       patch.social_links = links;
     }
+    if (f.has("student_contacts_text")) {
+      const contacts = [];
+      for (const line of String(f.get("student_contacts_text") ?? "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 20)) {
+        const [name, email, phone] = line.split("|").map((p) => p.trim());
+        if (!name) continue;
+        if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, error: `Invalid email for ${name}.` };
+        if (phone && !/^\+?[0-9 ]{8,18}$/.test(phone)) return { ok: false, error: `Invalid phone number for ${name}.` };
+        contacts.push({ name: name.slice(0, 80), role: "Student Member", email: email || null, phone: phone || null });
+      }
+      patch.student_contacts = contacts;
+    }
     if (f.has("tie_break_1")) patch.tie_break_criteria = ["tie_break_1", "tie_break_2", "tie_break_3"].map((k) => str(f, k)).filter((v) => /^[0-9a-f-]{36}$/.test(v));
     const { error } = await supabase.from("event_settings").update(patch).eq("id", 1);
     if (error) return { ok: false, error: error.code === "23514" ? "One of the values is outside its allowed range (prefixes: A–Z, 0–9 and hyphen)." : friendlyError(error) };

@@ -418,6 +418,8 @@ async function main() {
     const ev = await asUser("anon", "select count(*)::int n from public.past_events");
     assert(ev.rows[0].n === 7, `events ${ev.rows[0].n}`);
     await expectError(asUser(m2, "insert into public.past_events (slug, title) values ('x-event', 'X')"), /row-level security|permission denied/);
+    const contacts = await asUser("anon", "select jsonb_array_length(student_contacts) n, student_contacts->0->>'name' first from public.event_settings");
+    assert(contacts.rows[0].n === 5 && contacts.rows[0].first === "Sakshi Rothe", JSON.stringify(contacts.rows[0]));
     const stage = await asUser("anon", "select current_stage from public.event_settings");
     assert(stage.rows[0].current_stage === 0, "stage");
   });

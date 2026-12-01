@@ -51,6 +51,38 @@ export const DEFAULT_SETTINGS: EventSettings = {
   signatory_name: null,
   signatory_title: null,
   current_stage: 0,
+  student_contacts: [
+    {
+      name: "Sakshi Rothe",
+      role: "Student Member",
+      email: "sakshi.rothe24@sanjivani.edu.in",
+      phone: "+91 84219 24276"
+    },
+    {
+      name: "Swaraj Thanekar",
+      role: "Student Member",
+      email: "swaraj.thanekar24@sanjivani.edu.in",
+      phone: "+91 78219 09596"
+    },
+    {
+      name: "Kalyani Kadam",
+      role: "Student Member",
+      email: null,
+      phone: "+91 80803 37913"
+    },
+    {
+      name: "Niranjan Kadam",
+      role: "Student Member",
+      email: null,
+      phone: "+91 77099 71811"
+    },
+    {
+      name: "Pranav Gaikwad",
+      role: "Student Member",
+      email: null,
+      phone: "+91 75176 94847"
+    }
+  ],
   updated_at: new Date(0).toISOString(),
 };
 

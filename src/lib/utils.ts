@@ -70,3 +70,13 @@ export function maskEmail(email: string): string {
   if (!domain) return email;
   return `${user.slice(0, 2)}${"•".repeat(Math.max(1, user.length - 2))}@${domain}`;
 }
+
+/** Digits-only phone for tel: links (keeps a leading +). */
+export function telHref(phone: string): string {
+  return `tel:${phone.replace(/[^\d+]/g, "")}`;
+}
+
+/** WhatsApp click-to-chat link (international digits, no +). */
+export function whatsappHref(phone: string): string {
+  return `https://wa.me/${phone.replace(/\D/g, "")}`;
+}

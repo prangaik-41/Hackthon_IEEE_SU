@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Mail, Phone, MapPin, Video as Youtube, AtSign as Twitter, Globe } from "lucide-react";
+import { telHref } from "@/lib/utils";
 import { LinkedInIcon as Linkedin, InstagramIcon as Instagram } from "@/components/brand-icons";
 import { PartnerLogos } from "./logos";
 import type { EventSettings } from "@/lib/types";
@@ -37,16 +38,21 @@ export function Footer({ settings }: { settings: EventSettings }) {
             </ul>
           </div>
           <div>
-            <h2 className="text-sm font-semibold tracking-wide text-white uppercase">Contact</h2>
-            <ul className="mt-4 space-y-3 text-sm">
+            <h2 className="text-sm font-semibold tracking-wide text-white uppercase">Contact — Student Members</h2>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {(settings.student_contacts ?? []).map((c) => (
+                <li key={c.name}>
+                  <p className="font-medium text-white">{c.name}</p>
+                  {c.phone ? <a href={telHref(c.phone)} className="flex items-center gap-1.5 tabular-nums hover:text-flame"><Phone className="size-3.5 text-flame" />{c.phone}</a> : null}
+                  {c.email ? <a href={`mailto:${c.email}`} className="flex items-center gap-1.5 break-all hover:text-flame"><Mail className="size-3.5 shrink-0 text-flame" />{c.email}</a> : null}
+                </li>
+              ))}
               {settings.contact_email ? (
-                <li className="flex gap-2"><Mail className="mt-0.5 size-4 text-flame" /><a className="hover:text-flame" href={`mailto:${settings.contact_email}`}>{settings.contact_email}</a></li>
-              ) : (
-                <li className="text-slate-500">Official contact email will be announced.</li>
-              )}
-              {settings.contact_phone ? <li className="flex gap-2"><Phone className="mt-0.5 size-4 text-flame" /><a href={`tel:${settings.contact_phone.replace(/\s/g, "")}`} className="hover:text-flame">{settings.contact_phone}</a></li> : null}
-              <li className="flex gap-2"><MapPin className="mt-0.5 size-4 text-flame" /><span>{settings.contact_address || "Sanjivani University, India"}</span></li>
+                <li className="flex gap-2 pt-1"><Mail className="mt-0.5 size-4 text-flame" /><a className="hover:text-flame" href={`mailto:${settings.contact_email}`}>{settings.contact_email}</a></li>
+              ) : null}
+              <li className="flex gap-2 pt-1"><MapPin className="mt-0.5 size-4 shrink-0 text-flame" /><span>{settings.contact_address || "Sanjivani University, Kopargaon, Maharashtra, India"}</span></li>
             </ul>
+            <a href="/contact" className="mt-3 inline-block text-xs font-semibold text-flame hover:underline">All contact details →</a>
             {socials.length ? (
               <ul className="mt-5 flex gap-2" aria-label="Social media">
                 {socials.map(([k, url]) => {

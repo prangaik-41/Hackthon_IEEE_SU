@@ -55,7 +55,15 @@ export interface EventSettings {
   signatory_name: string | null;
   signatory_title: string | null;
   current_stage: number;
+  student_contacts: StudentContact[];
   updated_at: string;
+}
+
+export interface StudentContact {
+  name: string;
+  role?: string | null;
+  email?: string | null;
+  phone?: string | null;
 }
 
 export interface AppUser {
