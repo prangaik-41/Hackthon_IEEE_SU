@@ -47,7 +47,7 @@ export function EventTitle({ title }: { title: string }) {
   );
 }
 
-export function HeroSection({ settings, registration, events, rounds }: { settings: EventSettings; registration: { open: boolean; label: string }; events: PastEvent[]; rounds: Round[] }) {
+export function HeroSection({ settings, registration, events, rounds, domainCount = 0 }: { settings: EventSettings; registration: { open: boolean; label: string }; events: PastEvent[]; rounds: Round[]; domainCount?: number }) {
   const showCountdown = settings.event_date && new Date(settings.event_date).getTime() > Date.now();
   const backdrop = events.flatMap((e) => (e.cover_image ? [{ src: e.cover_image, alt: e.title }] : [])).slice(0, 6);
   return (
@@ -86,7 +86,7 @@ export function HeroSection({ settings, registration, events, rounds }: { settin
             </div>
             <div className="glass flex items-center gap-3 rounded-2xl px-4 py-3">
               <Users className="size-5 text-flame" aria-hidden />
-              <div><dt className="text-[11px] tracking-wide text-slate-400 uppercase">Format</dt><dd className="font-semibold">Teams of 4 · 3 rounds</dd></div>
+              <div><dt className="text-[11px] tracking-wide text-slate-400 uppercase">Format</dt><dd className="font-semibold">Teams of 4 · {rounds.length || 3} rounds{domainCount ? ` · ${domainCount} domains` : ""}</dd></div>
             </div>
           </dl>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row [@media(min-width:1024px)_and_(max-height:820px)]:mt-6">
@@ -270,52 +270,84 @@ export function HighlightsSection({ settings }: { settings: EventSettings }) {
 }
 
 // ---------------------------------------------------------------------------
-// Categories
+// Competition domains (stored as categories)
 // ---------------------------------------------------------------------------
+const DOMAIN_ACCENTS = [
+  { tile: "bg-emerald-500/12 text-emerald-600", bar: "bg-emerald-500" },
+  { tile: "bg-rose-500/12 text-rose-600", bar: "bg-rose-500" },
+  { tile: "bg-sky-500/12 text-sky-600", bar: "bg-sky-500" },
+  { tile: "bg-green-600/12 text-green-700", bar: "bg-green-600" },
+  { tile: "bg-violet-500/12 text-violet-600", bar: "bg-violet-500" },
+  { tile: "bg-amber-500/15 text-amber-600", bar: "bg-amber-500" },
+  { tile: "bg-indigo-500/12 text-indigo-600", bar: "bg-indigo-500" },
+  { tile: "bg-cyan-500/12 text-cyan-600", bar: "bg-cyan-500" },
+  { tile: "bg-lime-500/15 text-lime-700", bar: "bg-lime-500" },
+  { tile: "bg-red-500/12 text-red-600", bar: "bg-red-500" },
+  { tile: "bg-blue-600/12 text-blue-700", bar: "bg-blue-600" },
+  { tile: "bg-orange-500/15 text-orange-600", bar: "bg-orange-500" },
+];
+
 export function CategoriesSection({ categories, detailed = false }: { categories: Category[]; detailed?: boolean }) {
   return (
-    <Section id="categories">
-      <SectionHeading eyebrow="Themes / Categories" title="Competition categories" description="Choose the category that best represents your project. Each category lists its eligibility, project and submission requirements." />
+    <Section id="categories" className="bg-diamond-light">
+      <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+        <SectionHeading
+          eyebrow="Competition domains"
+          title={<>{categories.length ? `${categories.length} domains.` : "Domains."} <span className="text-electric">One mission — real-world impact.</span></>}
+          description="Choose the domain that best represents your project when you register your team. Every domain is evaluated on the same published criteria."
+        />
+        {!detailed && categories.length ? (
+          <Link href="/categories" className={cn(buttonClass("outline", "sm"), "mb-12")}>View all domains <ArrowRight className="size-4" /></Link>
+        ) : null}
+      </div>
       {categories.length === 0 ? (
         <Reveal>
           <div className="relative overflow-hidden rounded-3xl bg-ieee p-10 text-center text-white sm:p-14">
             <div className="bg-diamond pointer-events-none absolute inset-0" aria-hidden />
             <Sparkles className="relative mx-auto size-10 text-flame" />
-            <h3 className="relative mt-4 font-display text-2xl font-bold">Categories will be announced soon</h3>
-            <p className="relative mx-auto mt-2 max-w-lg text-slate-200">The organizing committee is finalizing the competition themes. Create your account now — you will be notified as soon as categories are published.</p>
+            <h3 className="relative mt-4 font-display text-2xl font-bold">Domains will be announced soon</h3>
+            <p className="relative mx-auto mt-2 max-w-lg text-slate-200">The organizing committee is finalizing the competition domains.</p>
             <Link href="/register" className={cn(buttonClass("accent", "md"), "relative mt-6")}>Create your account</Link>
           </div>
         </Reveal>
       ) : (
-        <div className={cn("grid gap-5", detailed ? "lg:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3")}>
-          {categories.map((c, i) => (
-            <Reveal key={c.id} delay={i * 0.05}>
-              <article id={c.slug} className="card-hover flex h-full flex-col rounded-2xl border border-line bg-white p-6">
-                {c.image_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={c.image_url} alt="" className="mb-4 h-36 w-full rounded-xl object-cover" />
-                ) : null}
-                <span className="grid size-12 place-items-center rounded-xl bg-flame/15 text-accent"><DynamicIcon name={c.icon} className="size-6" /></span>
-                <h3 className="mt-4 text-xl font-semibold text-ink">{c.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted">{c.description}</p>
-                {detailed ? (
-                  <dl className="mt-4 space-y-3 border-t border-line pt-4 text-sm">
-                    {([["Eligibility", c.eligibility], ["Project requirements", c.project_requirements], ["Submission requirements", c.submission_requirements], ["Evaluation", c.evaluation_notes]] as const).map(([k, v]) =>
-                      v ? (
+        <ol className={cn("grid gap-4", detailed ? "sm:grid-cols-2 lg:grid-cols-3" : "sm:grid-cols-2 lg:grid-cols-4")}>
+          {categories.map((c, i) => {
+            const accent = DOMAIN_ACCENTS[i % DOMAIN_ACCENTS.length];
+            const extra = ([["Eligibility", c.eligibility], ["Project requirements", c.project_requirements], ["Submission requirements", c.submission_requirements], ["Evaluation", c.evaluation_notes]] as const).filter(([, v]) => v);
+            return (
+              <Reveal key={c.id} delay={(i % 4) * 0.05}>
+                <li id={c.slug} className="card-hover group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white p-5">
+                  <span className={cn("absolute inset-x-0 bottom-0 h-1 origin-left scale-x-0 transition-transform duration-500 group-hover:scale-x-100", accent.bar)} aria-hidden />
+                  <div className="flex items-start justify-between gap-3">
+                    <span className={cn("grid size-12 place-items-center rounded-xl transition group-hover:scale-105", accent.tile)}>
+                      <DynamicIcon name={c.icon} className="size-6" />
+                    </span>
+                    <span className="font-display text-2xl font-extrabold text-ink/10 transition group-hover:text-ink/20">{String(i + 1).padStart(2, "0")}</span>
+                  </div>
+                  <h3 className="mt-4 font-display text-[17px] leading-snug font-bold text-ink">{c.title}</h3>
+                  <p className={cn("mt-2 text-sm leading-relaxed text-muted", !detailed && "line-clamp-3")}>{c.description}</p>
+                  {detailed && extra.length ? (
+                    <dl className="mt-4 space-y-3 border-t border-line pt-4 text-sm">
+                      {extra.map(([k, v]) => (
                         <div key={k}><dt className="font-semibold text-ink">{k}</dt><dd className="prose-content mt-0.5 text-muted">{v}</dd></div>
-                      ) : null,
-                    )}
-                  </dl>
-                ) : (
-                  <Link href={`/categories#${c.slug}`} className="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-semibold text-electric">
-                    View requirements <ArrowRight className="size-4" />
-                  </Link>
-                )}
-              </article>
-            </Reveal>
-          ))}
-        </div>
+                      ))}
+                    </dl>
+                  ) : null}
+                </li>
+              </Reveal>
+            );
+          })}
+        </ol>
       )}
+      {categories.length ? (
+        <Reveal className="mt-8">
+          <div className="flex flex-col gap-3 rounded-2xl bg-navy p-5 text-white sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-slate-300"><span className="font-semibold text-white">Not sure where your project fits?</span> Choose <span className="font-semibold text-flame">Open Innovation</span>, or ask our student team on the Contact page.</p>
+            <Link href="/register-team" className={buttonClass("accent", "sm")}>Register your team <ArrowRight className="size-4" /></Link>
+          </div>
+        </Reveal>
+      ) : null}
     </Section>
   );
 }

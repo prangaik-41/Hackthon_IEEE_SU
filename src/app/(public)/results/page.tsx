@@ -34,7 +34,7 @@ export default async function ResultsPage() {
               <div key={category}>
                 <h2 className="mb-4 text-xl font-bold">{category}</h2>
                 <Table>
-                  <thead><tr><Th>Rank</Th><Th>Team</Th><Th>Project</Th><Th>Category</Th><Th>Award / Recognition</Th></tr></thead>
+                  <thead><tr><Th>Rank</Th><Th>Team</Th><Th>Project</Th><Th>Domain</Th><Th>Award / Recognition</Th></tr></thead>
                   <tbody>
                     {list.map((r) => (
                       <tr key={r.team_code}>

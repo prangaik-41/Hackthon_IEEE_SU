@@ -51,12 +51,12 @@ export default async function ResultsAdmin({ searchParams }: { searchParams: Pro
         <label htmlFor="round" className="sr-only">Round</label>
         <Select id="round" name="round" defaultValue={round} className="max-w-xs"><option value="">All rounds</option>{rounds.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Select>
         <label htmlFor="view" className="sr-only">View</label>
-        <Select id="view" name="view" defaultValue={view} className="max-w-xs"><option value="overall">Overall ranking</option><option value="category">Category-wise ranking</option></Select>
+        <Select id="view" name="view" defaultValue={view} className="max-w-xs"><option value="overall">Overall ranking</option><option value="category">Domain-wise ranking</option></Select>
         <Button type="submit" variant="outline">Apply</Button>
       </form>
       {error ? <Alert tone="error">{error.message}</Alert> : sorted.length === 0 ? <EmptyState icon={Trophy} title="No submitted projects yet" /> : (
         <Table>
-          <thead><tr><Th>{view === "category" ? "Cat. rank" : "Rank"}</Th><Th>Project / team</Th><Th>Category</Th><Th>Avg score</Th><Th>Evaluations</Th><Th>Status</Th><Th>Shortlist</Th><Th>Result entry</Th></tr></thead>
+          <thead><tr><Th>{view === "category" ? "Domain rank" : "Rank"}</Th><Th>Project / team</Th><Th>Domain</Th><Th>Avg score</Th><Th>Evaluations</Th><Th>Status</Th><Th>Shortlist</Th><Th>Result entry</Th></tr></thead>
           <tbody>
             {sorted.map((r) => {
               const res = resultFor(r.project_id);

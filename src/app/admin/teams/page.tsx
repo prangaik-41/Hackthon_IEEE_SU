@@ -56,16 +56,16 @@ export default async function AdminTeams({ searchParams }: { searchParams: Promi
           <option value="">All statuses</option>
           {Object.entries(TEAM_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
         </Select>
-        <label htmlFor="category" className="sr-only">Category</label>
+        <label htmlFor="category" className="sr-only">Domain</label>
         <Select id="category" name="category" defaultValue={category}>
-          <option value="">All categories</option>
+          <option value="">All domains</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
         </Select>
         <Button type="submit"><Search className="size-4" /> Filter</Button>
       </form>
       {teams.length === 0 ? <EmptyState title="No teams found" description="Adjust the filters or wait for registrations." /> : (
         <Table>
-          <thead><tr><Th>Team</Th><Th>Category</Th><Th>Institution</Th><Th>Members</Th><Th>Status</Th><Th>Created</Th></tr></thead>
+          <thead><tr><Th>Team</Th><Th>Domain</Th><Th>Institution</Th><Th>Members</Th><Th>Status</Th><Th>Created</Th></tr></thead>
           <tbody>
             {teams.map((t) => (
               <tr key={t.id} className="hover:bg-slate-50">
@@ -93,7 +93,7 @@ export default async function AdminTeams({ searchParams }: { searchParams: Promi
           <ActionForm action={adminCreateTeamAction} resetOnSuccess className="grid gap-4 sm:grid-cols-2" confirm="Create this team on behalf of the leader?">
             <Field label="Leader account email" htmlFor="leader_email" required><Input id="leader_email" name="leader_email" type="email" required /></Field>
             <Field label="Team name" htmlFor="name" required><Input id="name" name="name" required /></Field>
-            <Field label="Category" htmlFor="category_id" required={categories.length > 0}><Select id="category_id" name="category_id"><option value="">Select</option>{categories.filter((c) => c.is_active).map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</Select></Field>
+            <Field label="Domain" htmlFor="category_id" required={categories.length > 0}><Select id="category_id" name="category_id"><option value="">Select</option>{categories.filter((c) => c.is_active).map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</Select></Field>
             <Field label="College / University" htmlFor="college" required><Input id="college" name="college" required /></Field>
             <Field label="Department" htmlFor="department" required><Input id="department" name="department" required /></Field>
             <Field label="Academic year" htmlFor="academic_year" required><Select id="academic_year" name="academic_year" required><option value="">Select</option>{ACADEMIC_YEARS.map((y) => <option key={y}>{y}</option>)}</Select></Field>

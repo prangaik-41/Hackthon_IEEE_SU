@@ -15,7 +15,7 @@ const ADMIN_NAV: NavItem[] = [
   { href: "/admin/announcements", label: "Announcements", icon: "Megaphone", group: "Communication" },
   { href: "/admin/email-templates", label: "Email Templates", icon: "Mail", group: "Communication" },
   { href: "/admin/settings", label: "Event Settings", icon: "Settings", group: "Configuration" },
-  { href: "/admin/categories", label: "Categories", icon: "Layers", group: "Configuration" },
+  { href: "/admin/categories", label: "Domains", icon: "Layers", group: "Configuration" },
   { href: "/admin/evaluation", label: "Rounds & Criteria", icon: "Scale", group: "Configuration" },
   { href: "/admin/content", label: "Timeline, Process & FAQ", icon: "ListOrdered", group: "Configuration" },
   { href: "/admin/events", label: "Previous Events", icon: "Images", group: "Configuration" },

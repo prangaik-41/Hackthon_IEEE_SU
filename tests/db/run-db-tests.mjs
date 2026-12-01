@@ -422,6 +422,9 @@ async function main() {
     assert(contacts.rows[0].n === 5 && contacts.rows[0].first === "Sakshi Rothe", JSON.stringify(contacts.rows[0]));
     const brand = await asUser("anon", "select event_title, event_subtitle from public.event_settings");
     assert(brand.rows[0].event_title === "IEEE INNOVATE 2026" && brand.rows[0].event_subtitle.startsWith("Section-Level"), JSON.stringify(brand.rows[0]));
+    const domains = await asUser("anon", "select count(*)::int n from public.competition_categories where is_active and slug in ('agriculture-agritech','open-innovation','water-resource-management')");
+    const allDomains = await asUser("anon", "select count(*)::int n from public.competition_categories where is_active and slug <> 'smart-systems'");
+    assert(domains.rows[0].n === 3 && allDomains.rows[0].n === 12, `domains ${allDomains.rows[0].n}`);
     const stage = await asUser("anon", "select current_stage from public.event_settings");
     assert(stage.rows[0].current_stage === 0, "stage");
   });

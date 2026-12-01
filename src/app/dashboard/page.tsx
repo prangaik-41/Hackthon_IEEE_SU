@@ -89,7 +89,7 @@ export default async function DashboardOverview() {
         <Alert tone={team.status === "rejected" ? "error" : "warning"} title={TEAM_STATUS[team.status].label}>{team.review_note}</Alert>
       ) : null}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Team ID" value={<span className="font-mono text-xl">{team.team_code}</span>} hint={ctx.categoryTitle ?? "Category not selected"} icon={Users} />
+        <StatCard label="Team ID" value={<span className="font-mono text-xl">{team.team_code}</span>} hint={ctx.categoryTitle ?? "Domain not selected"} icon={Users} />
         <StatCard label="Registration status" value={<span className="text-lg"><TeamStatusBadge status={team.status} /></span>} hint={TEAM_STATUS[team.status].description} icon={ClipboardList} tone="violet" />
         <StatCard label="Verified innovators" value={`${verifiedCount} / 4`} hint={`${members.length} of 4 members joined`} icon={ShieldCheck} tone="green" />
         <StatCard label="Project" value={<span className="text-lg">{project ? <ProjectStatusBadge status={project.status} /> : "Not started"}</span>} hint={project?.submission_code ?? "No submission yet"} icon={ClipboardList} tone="cyan" />

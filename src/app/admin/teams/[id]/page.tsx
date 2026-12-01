@@ -34,7 +34,7 @@ export default async function AdminTeamDetail({ params }: { params: Promise<{ id
   const p = project as Project | null;
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={t.team_code} title={t.name} description={`${t.category?.title ?? "No category"} · ${t.college} · ${t.department} · ${t.academic_year}`} actions={<TeamStatusBadge status={t.status} />} />
+      <PageHeader eyebrow={t.team_code} title={t.name} description={`${t.category?.title ?? "No domain"} · ${t.college} · ${t.department} · ${t.academic_year}`} actions={<TeamStatusBadge status={t.status} />} />
       {t.review_note ? <Alert tone="info" title="Last review note">{t.review_note} <span className="text-xs">({formatDateTime(t.reviewed_at)})</span></Alert> : null}
       <Card>
         <CardHeader title="Members & verification" description="Open a member to view documents and review history." />

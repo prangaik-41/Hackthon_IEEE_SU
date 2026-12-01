@@ -124,7 +124,7 @@ export async function registrationConfirmationPdf(input: {
   await header(doc, page, bold, regular, input.eventTitle, input.organizer);
   page.drawText("TEAM REGISTRATION CONFIRMATION", { x: 56, y: 690, size: 15, font: bold, color: BLUE });
   let y = kv(page, [
-    ["Team ID", input.teamCode], ["Team Name", input.teamName], ["Category", input.category ?? "Not assigned"],
+    ["Team ID", input.teamCode], ["Team Name", input.teamName], ["Domain", input.category ?? "Not assigned"],
     ["Institution", input.college], ["Registration Status", input.status], ["Submitted On", input.submittedAt],
   ], 660, bold, regular);
   y -= 6;
@@ -166,7 +166,7 @@ export async function submissionReceiptPdf(input: {
   page.drawText("PROJECT SUBMISSION CONFIRMATION", { x: 56, y: 690, size: 15, font: bold, color: BLUE });
   let y = kv(page, [
     ["Submission ID", input.submissionCode], ["Version", String(input.version)], ["Submitted On", input.submittedAt],
-    ["Team ID", input.teamCode], ["Team Name", input.teamName], ["Project Title", input.projectTitle], ["Category", input.category ?? "-"],
+    ["Team ID", input.teamCode], ["Team Name", input.teamName], ["Project Title", input.projectTitle], ["Domain", input.category ?? "-"],
   ], 660, bold, regular);
   y -= 6;
   page.drawText("Submitted documents", { x: 56, y, size: 12, font: bold, color: NAVY });

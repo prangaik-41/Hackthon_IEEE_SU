@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "./supabase/server";
 import { isSupabaseConfigured } from "./env";
-import { DEFAULT_CRITERIA, DEFAULT_ROUNDS, DEFAULT_SETTINGS, DEFAULT_STEPS, DEFAULT_TIMELINE } from "./defaults";
+import { DEFAULT_CRITERIA, DEFAULT_DOMAINS, DEFAULT_ROUNDS, DEFAULT_SETTINGS, DEFAULT_STEPS, DEFAULT_TIMELINE } from "./defaults";
 import { FALLBACK_EVENTS } from "@/content/past-events";
 import type {
   Announcement, Category, Criterion, EventSettings, Faq, Invitation, ProcessStep, Profile, Project,
@@ -17,7 +17,7 @@ export const getSettings = cache(async (): Promise<EventSettings> => {
 });
 
 export const getCategories = cache(async (includeInactive = false): Promise<Category[]> => {
-  if (!isSupabaseConfigured()) return [];
+  if (!isSupabaseConfigured()) return DEFAULT_DOMAINS;
   const supabase = await createClient();
   let q = supabase.from("competition_categories").select("*").order("sort_order").order("title");
   if (!includeInactive) q = q.eq("is_active", true);

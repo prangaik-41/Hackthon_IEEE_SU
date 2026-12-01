@@ -32,13 +32,13 @@ export default async function AdminProjects({ searchParams }: { searchParams: Pr
         <Input id="q" name="q" defaultValue={q} placeholder="Search by title or submission ID" />
         <label htmlFor="status" className="sr-only">Status</label>
         <Select id="status" name="status" defaultValue={status}><option value="">All statuses</option>{Object.entries(PROJECT_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</Select>
-        <label htmlFor="category" className="sr-only">Category</label>
-        <Select id="category" name="category" defaultValue={category}><option value="">All categories</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</Select>
+        <label htmlFor="category" className="sr-only">Domain</label>
+        <Select id="category" name="category" defaultValue={category}><option value="">All domains</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</Select>
         <Button type="submit">Filter</Button>
       </form>
       {rows.length === 0 ? <EmptyState icon={FolderKanban} title="No projects found" /> : (
         <Table>
-          <thead><tr><Th>Project</Th><Th>Team</Th><Th>Category</Th><Th>Status</Th><Th>Jury</Th><Th>Last submitted</Th></tr></thead>
+          <thead><tr><Th>Project</Th><Th>Team</Th><Th>Domain</Th><Th>Status</Th><Th>Jury</Th><Th>Last submitted</Th></tr></thead>
           <tbody>
             {rows.map((p) => (
               <tr key={p.id} className="hover:bg-slate-50">

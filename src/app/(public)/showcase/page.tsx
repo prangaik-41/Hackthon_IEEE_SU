@@ -33,10 +33,10 @@ export default async function ShowcasePage({ searchParams }: { searchParams: Pro
       <PageHero eyebrow="Showcase" title="Innovation showcase" description="Projects approved by the organizing committee for public display.">
         <form className="mt-8 grid max-w-3xl gap-3 sm:grid-cols-[1fr_220px_auto]" role="search">
           <label htmlFor="q" className="sr-only">Search projects</label>
-          <Input id="q" name="q" defaultValue={q} placeholder="Search by project, team, category or technology" className="h-12 border-white/15 bg-white/10 text-white placeholder:text-slate-400" />
-          <label htmlFor="category" className="sr-only">Category</label>
+          <Input id="q" name="q" defaultValue={q} placeholder="Search by project, team, domain or technology" className="h-12 border-white/15 bg-white/10 text-white placeholder:text-slate-400" />
+          <label htmlFor="category" className="sr-only">Domain</label>
           <Select id="category" name="category" defaultValue={category} className="h-12 border-white/15 bg-white/10 text-white [&>option]:text-ink">
-            <option value="">All categories</option>
+            <option value="">All domains</option>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
           </Select>
           <Button type="submit" size="lg" className="h-12"><Search className="size-4" /> Search</Button>
@@ -44,7 +44,7 @@ export default async function ShowcasePage({ searchParams }: { searchParams: Pro
       </PageHero>
       <Section>
         {items.length === 0 ? (
-          <EmptyState icon={Lightbulb} title={q || category ? "No matching projects" : "The showcase will open soon"} description={q || category ? "Try a different search term or category." : "Approved projects will be featured here after screening."} />
+          <EmptyState icon={Lightbulb} title={q || category ? "No matching projects" : "The showcase will open soon"} description={q || category ? "Try a different search term or domain." : "Approved projects will be featured here after screening."} />
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((p) => (

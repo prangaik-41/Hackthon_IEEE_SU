@@ -11,11 +11,11 @@ const AUDIENCES = [
 
 export const CONTENT_TABLES: Record<string, TableDef> = {
   competition_categories: {
-    table: "competition_categories", title: "Competition categories", order: "sort_order", labelField: "title",
+    table: "competition_categories", title: "Competition domains", order: "sort_order", labelField: "title",
     fields: [
       { name: "title", label: "Title", type: "text", required: true },
       { name: "slug", label: "URL slug", type: "text", required: true, hint: "lowercase-with-hyphens" },
-      { name: "icon", label: "Icon", type: "select", required: true, options: ["Cpu", "BrainCircuit", "Bot", "CircuitBoard", "Zap", "Leaf", "HeartPulse", "Factory", "Car", "Satellite", "Battery", "Wifi", "Sprout", "Code2", "Globe2", "Microscope", "Wrench", "Lightbulb"].map((v) => ({ value: v, label: v })) },
+      { name: "icon", label: "Icon", type: "select", required: true, options: ["Sprout", "HeartPulse", "Building2", "Leaf", "GraduationCap", "Zap", "Sun", "Bot", "Droplets", "Recycle", "ShieldCheck", "Landmark", "Lightbulb", "Cpu", "BrainCircuit", "CircuitBoard", "Factory", "Car", "Satellite", "Battery", "Wifi", "Code2", "Globe2", "Microscope", "Wrench"].map((v) => ({ value: v, label: v })) },
       { name: "sort_order", label: "Order", type: "int" },
       { name: "description", label: "Description", type: "textarea", required: true, wide: true },
       { name: "eligibility", label: "Eligibility requirements", type: "textarea", wide: true },

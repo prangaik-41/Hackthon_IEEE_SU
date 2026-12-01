@@ -15,7 +15,7 @@ export default async function HomePage() {
   const aboutPhoto = events.find((e) => e.slug === "ieee-coding-challenge-2026")?.cover_image ?? events[0]?.cover_image ?? null;
   return (
     <>
-      <HeroSection settings={settings} registration={registrationState(settings)} events={events} rounds={rounds} />
+      <HeroSection settings={settings} registration={registrationState(settings)} events={events} rounds={rounds} domainCount={categories.length} />
       <AnnouncementsStrip announcements={announcements} />
       <IntroSection settings={settings} photo={aboutPhoto} />
       <RoundsSection rounds={rounds} currentStage={settings.current_stage ?? 0} />

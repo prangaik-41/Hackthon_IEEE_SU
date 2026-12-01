@@ -40,7 +40,7 @@ export default async function AdminOverview() {
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card><CardHeader title="Teams by registration status" /><CardBody><BarChartCard data={statusData} horizontal height={300} /></CardBody></Card>
-        <Card><CardHeader title="Teams by category" action={<Link href="/admin/analytics" className="text-sm font-semibold text-electric">Full analytics</Link>} /><CardBody><PieChartCard data={stats.teams_by_category} height={300} /></CardBody></Card>
+        <Card><CardHeader title="Teams by domain" action={<Link href="/admin/analytics" className="text-sm font-semibold text-electric">Full analytics</Link>} /><CardBody><PieChartCard data={stats.teams_by_category} height={300} /></CardBody></Card>
       </div>
       <Card>
         <CardBody className="flex flex-wrap items-center gap-3 text-sm">

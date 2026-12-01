@@ -18,7 +18,7 @@ export default async function AnalyticsPage() {
       <PageHeader eyebrow="Organizer analytics" title="Participation & progress" />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card><CardHeader title="Department-wise participation" description="Participants in teams" /><CardBody><BarChartCard data={s.participants_by_department.slice(0, 12)} horizontal height={340} /></CardBody></Card>
-        <Card><CardHeader title="Category-wise participation" description="Teams per category" /><CardBody><PieChartCard data={s.teams_by_category} height={340} /></CardBody></Card>
+        <Card><CardHeader title="Domain-wise participation" description="Teams per competition domain" /><CardBody><PieChartCard data={s.teams_by_category} height={340} /></CardBody></Card>
         <Card><CardHeader title="Verification completion" description="Institutional verification status of team participants" /><CardBody><PieChartCard data={verification} /></CardBody></Card>
         <Card>
           <CardHeader title="Evaluation progress" />

@@ -45,7 +45,7 @@ export default async function AdminProjectDetail({ params }: { params: Promise<{
 
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow={p.submission_code ?? "Draft"} title={p.title || "Untitled draft"} description={`${p.team?.name} (${p.team?.team_code}) · ${p.category?.title ?? "No category"}`} actions={<><ProjectStatusBadge status={p.status} />{p.team ? <Link href={`/admin/teams/${p.team.id}`} className="text-sm font-semibold text-electric">Team</Link> : null}</>} />
+      <PageHeader eyebrow={p.submission_code ?? "Draft"} title={p.title || "Untitled draft"} description={`${p.team?.name} (${p.team?.team_code}) · ${p.category?.title ?? "No domain"}`} actions={<><ProjectStatusBadge status={p.status} />{p.team ? <Link href={`/admin/teams/${p.team.id}`} className="text-sm font-semibold text-electric">Team</Link> : null}</>} />
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-6">
           <Card>

@@ -74,7 +74,7 @@ export function TeamWizard({
     if (step === 0) {
       const r = teamSchema.safeParse(state.team);
       if (!r.success) errs = Object.fromEntries(Object.entries(fieldErrors(r.error)).map(([k, v]) => [`team.${k}`, v]));
-      if (categories.length && !state.team.category_id) errs["team.category_id"] = "Select a competition category.";
+      if (categories.length && !state.team.category_id) errs["team.category_id"] = "Select a competition domain.";
     }
     if (step === 1) {
       const r = leaderSchema.safeParse(state.leader);
@@ -152,9 +152,9 @@ export function TeamWizard({
             <Field label="Team name" htmlFor="t-name" required error={err("team.name")} className="sm:col-span-2" hint="3–60 characters. Must be unique.">
               <Input id="t-name" value={state.team.name} onChange={(e) => setTeam("name", e.target.value)} aria-invalid={inv("team.name")} maxLength={60} />
             </Field>
-            <Field label="Competition category" htmlFor="t-cat" required={categories.length > 0} error={err("team.category_id")} className="sm:col-span-2" hint={categories.length ? undefined : "Categories have not been announced yet; you can select one later."}>
+            <Field label="Competition domain" htmlFor="t-cat" required={categories.length > 0} error={err("team.category_id")} className="sm:col-span-2" hint={categories.length ? undefined : "Domains have not been announced yet; you can select one later."}>
               <Select id="t-cat" value={state.team.category_id} onChange={(e) => setTeam("category_id", e.target.value)} aria-invalid={inv("team.category_id")} disabled={!categories.length}>
-                <option value="">{categories.length ? "Select a category" : "To be announced"}</option>
+                <option value="">{categories.length ? "Select a domain" : "To be announced"}</option>
                 {categories.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
               </Select>
             </Field>
@@ -263,7 +263,7 @@ export function TeamWizard({
             <h2 className="text-xl font-bold">Step 4 · Review and create your team</h2>
             <dl className="grid gap-3 rounded-2xl bg-light p-5 text-sm sm:grid-cols-2">
               <div><dt className="text-muted">Team name</dt><dd className="font-semibold">{state.team.name}</dd></div>
-              <div><dt className="text-muted">Category</dt><dd className="font-semibold">{categories.find((c) => c.id === state.team.category_id)?.title ?? "To be selected"}</dd></div>
+              <div><dt className="text-muted">Domain</dt><dd className="font-semibold">{categories.find((c) => c.id === state.team.category_id)?.title ?? "To be selected"}</dd></div>
               <div><dt className="text-muted">Institution</dt><dd className="font-semibold">{state.team.college}</dd></div>
               <div><dt className="text-muted">Department · Year</dt><dd className="font-semibold">{state.team.department} · {state.team.academic_year}</dd></div>
             </dl>

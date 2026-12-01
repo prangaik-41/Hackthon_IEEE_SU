@@ -13,7 +13,7 @@ import { AnnouncementTicker, type TickerItem } from "./announcement-ticker";
 const LINKS = [
   { href: "/about", label: "About" },
   { href: "/competition", label: "Competition" },
-  { href: "/categories", label: "Themes" },
+  { href: "/categories", label: "Domains" },
   { href: "/timeline", label: "Timeline" },
   { href: "/events", label: "Events" },
   { href: "/rules", label: "Rules" },

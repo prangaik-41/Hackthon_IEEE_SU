@@ -51,7 +51,7 @@ export default async function TeamPage() {
       <PageHeader
         eyebrow={`Team ID · ${team.team_code}`}
         title={team.name}
-        description={`${ctx.categoryTitle ?? "Category not selected"} · ${team.college} · ${team.department}`}
+        description={`${ctx.categoryTitle ?? "Domain not selected"} · ${team.college} · ${team.department}`}
         actions={
           <>
             <TeamStatusBadge status={team.status} />
@@ -194,7 +194,7 @@ export default async function TeamPage() {
             <ActionForm action={updateTeamAction} className="grid gap-4 sm:grid-cols-2">
               <input type="hidden" name="team_id" value={team.id} />
               <Field label="Team name" htmlFor="tname" required><Input id="tname" name="name" defaultValue={team.name} required maxLength={60} /></Field>
-              <Field label="Category" htmlFor="tcat" required={categories.length > 0}>
+              <Field label="Domain" htmlFor="tcat" required={categories.length > 0}>
                 <Select id="tcat" name="category_id" defaultValue={team.category_id ?? ""}><option value="">Select</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}</Select>
               </Field>
               <Field label="College / University" htmlFor="tcol" required><Input id="tcol" name="college" defaultValue={team.college} required /></Field>

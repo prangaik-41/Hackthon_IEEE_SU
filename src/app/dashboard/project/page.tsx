@@ -73,7 +73,7 @@ export default async function ProjectPage() {
             <input type="hidden" name="team_id" value={team.id} />
             <fieldset disabled={!editable} className="grid gap-5 sm:grid-cols-2 disabled:opacity-80">
               <Field label="Project title" htmlFor="title" required className="sm:col-span-2"><Input id="title" name="title" defaultValue={v("title")} maxLength={150} /></Field>
-              <Field label="Project category" htmlFor="category_id" required={categories.length > 0}>
+              <Field label="Project domain" htmlFor="category_id" required={categories.length > 0}>
                 <Select id="category_id" name="category_id" defaultValue={project?.category_id ?? team.category_id ?? ""}>
                   <option value="">Select</option>
                   {categories.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
