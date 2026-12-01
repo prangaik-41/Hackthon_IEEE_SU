@@ -1,13 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
 import {
-  ArrowRight, BadgeCheck, Building2, CalendarDays, ChevronDown, Crown, FlaskConical, Globe2, Lightbulb, MapPin, Megaphone,
+  ArrowRight, BadgeCheck, Building2, CalendarDays, ChevronDown, Crown, Flag, FlaskConical, Globe2, Layers, Lightbulb, MapPin, Megaphone,
   Presentation, Rocket, Scale, ShieldCheck, Sparkles, Target, Users, Wrench,
 } from "lucide-react";
 import { Section, SectionHeading } from "./section";
 import { Reveal } from "./motion";
 import { Countdown } from "./countdown";
-import { HeroBackdrop } from "./hero-backdrop";
+import { HeroGlobe } from "./hero-globe";
 import { CompetitionTrack, type TrackStage } from "./competition-track";
 import { EventsCarousel } from "./events-carousel";
 import { PhotoMarquee } from "./photo-marquee";
@@ -37,71 +37,112 @@ export function buildTrack(settings: EventSettings, rounds: Round[]): TrackStage
 }
 
 /** Renders "IEEE INNOVATE 2026" with the middle word in the flame gradient. */
-export function EventTitle({ title }: { title: string }) {
+export function EventTitle({ title, highlightClassName = "text-flame" }: { title: string; highlightClassName?: string }) {
   const parts = title.trim().split(/\s+/);
   if (parts.length < 3) return <>{title}</>;
   return (
     <>
-      {parts[0]} <span className="text-flame">{parts.slice(1, -1).join(" ")}</span> {parts[parts.length - 1]}
+      {parts[0]} <span className={highlightClassName}>{parts.slice(1, -1).join(" ")}</span> {parts[parts.length - 1]}
     </>
   );
 }
 
-export function HeroSection({ settings, registration, events, rounds, domainCount = 0 }: { settings: EventSettings; registration: { open: boolean; label: string }; events: PastEvent[]; rounds: Round[]; domainCount?: number }) {
+export function HeroSection({ settings, registration, rounds, domainCount = 0 }: { settings: EventSettings; registration: { open: boolean; label: string }; events?: PastEvent[]; rounds: Round[]; domainCount?: number }) {
   const showCountdown = settings.event_date && new Date(settings.event_date).getTime() > Date.now();
-  const backdrop = events.flatMap((e) => (e.cover_image ? [{ src: e.cover_image, alt: e.title }] : [])).slice(0, 6);
+  const tagline = settings.tagline.replace(/^"|"$/g, "");
   return (
-    <section className="relative isolate overflow-hidden bg-navy-950 pt-40 text-white sm:pt-44 lg:flex lg:min-h-[100svh] lg:items-center lg:pt-36 lg:pb-8">
-      <HeroBackdrop images={backdrop} />
-      <div className="relative mx-auto w-full max-w-7xl 2xl:max-w-[87.5rem] px-4 pb-10 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:items-center lg:gap-10 lg:px-8 lg:pb-0 xl:gap-14 2xl:max-w-[87.5rem]">
-        <Reveal className="max-w-4xl">
+    <section className="bg-hero-light relative isolate flex flex-col overflow-hidden pt-[104px] lg:min-h-[100svh] lg:pt-[112px]">
+      {/* 3D innovation-network globe */}
+      <HeroGlobe className="pointer-events-none absolute top-16 right-[-45%] -z-10 aspect-square w-[130vw] opacity-35 sm:right-[-25%] sm:w-[90vw] sm:opacity-50 lg:top-1/2 lg:right-[-14%] lg:w-[min(64vw,1150px)] lg:-translate-y-[42%] lg:opacity-100" />
+      <div className="bg-grid-light pointer-events-none absolute inset-0 -z-20 [mask-image:linear-gradient(180deg,black,transparent_85%)]" aria-hidden />
+
+      <div className="site-container grid flex-1 items-center gap-10 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] lg:gap-12 lg:py-8 xl:gap-20">
+        <Reveal className="max-w-[880px] 2xl:max-w-[1020px]">
           <div className="mb-6 flex flex-wrap items-center gap-2">
-            <span className={cn("inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold backdrop-blur", registration.open ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-300" : "border-white/20 bg-white/5 text-slate-200")}>
-              <span className={cn("size-2 rounded-full", registration.open ? "animate-pulse bg-emerald-400" : "bg-slate-400")} />
+            <span className={cn("inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold shadow-sm", registration.open ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-line bg-white text-slate-600")}>
+              <span className={cn("size-2 rounded-full", registration.open ? "animate-pulse bg-emerald-500" : "bg-amber-400")} />
               {registration.label}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-flame/40 bg-flame/10 px-3 py-1 text-xs font-semibold text-flame backdrop-blur">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-electric/20 bg-electric/5 px-3 py-1 text-xs font-semibold text-electric">
               <Sparkles className="size-3.5" /> {settings.organizer} · {settings.affiliation}
             </span>
           </div>
-          <h1 className="leading-[1.02] font-extrabold">
+          <h1 className="font-extrabold text-ink">
             <span className="sr-only">{settings.event_title} — {settings.event_subtitle}</span>
-            <span aria-hidden className="block text-[2.6rem] sm:text-7xl lg:text-[3.5rem] lg:whitespace-nowrap xl:text-[4rem] 2xl:text-[4.6rem] [@media(min-width:1024px)_and_(max-height:820px)]:text-[3.4rem]">
-              <EventTitle title={settings.event_title} />
+            <span aria-hidden className="block text-[clamp(2.7rem,5.3vw,6.3rem)] leading-[0.98] tracking-[-0.02em] lg:whitespace-nowrap">
+              <EventTitle title={settings.event_title} highlightClassName="text-blue-grad" />
             </span>
-            <span aria-hidden className="mt-3 block font-display text-[15px] font-bold tracking-[0.08em] text-white/90 uppercase sm:text-lg lg:text-[1.05rem] xl:text-[1.2rem] 2xl:text-[1.35rem] [@media(min-width:1024px)_and_(max-height:820px)]:text-base">
+            <span aria-hidden className="mt-4 block font-display text-[clamp(0.95rem,1.35vw,1.6rem)] font-bold tracking-[0.06em] text-navy/80 uppercase">
               {settings.event_subtitle}
             </span>
           </h1>
-          <p className="mt-5 font-display text-lg font-semibold text-cyan sm:text-2xl lg:mt-4 lg:text-xl xl:text-2xl [@media(min-width:1024px)_and_(max-height:820px)]:mt-3">“{settings.tagline.replace(/^"|"$/g, "")}”</p>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg lg:text-base xl:text-lg [@media(min-width:1024px)_and_(max-height:820px)]:mt-3 [@media(min-width:1024px)_and_(max-height:820px)]:text-[15px]">{settings.event_description}</p>
-          <dl className="mt-7 flex flex-wrap gap-3 text-sm [@media(min-width:1024px)_and_(max-height:820px)]:mt-5">
-            <div className="glass flex items-center gap-3 rounded-2xl px-4 py-3">
-              <CalendarDays className="size-5 text-flame" aria-hidden />
-              <div><dt className="text-[11px] tracking-wide text-slate-400 uppercase">Event date</dt><dd className="font-semibold">{settings.event_date ? formatDate(settings.event_date) : "To be announced"}</dd></div>
-            </div>
-            <div className="glass flex items-center gap-3 rounded-2xl px-4 py-3">
-              <MapPin className="size-5 text-flame" aria-hidden />
-              <div><dt className="text-[11px] tracking-wide text-slate-400 uppercase">Venue</dt><dd className="font-semibold">{settings.venue || "To be announced"}</dd></div>
-            </div>
-            <div className="glass flex items-center gap-3 rounded-2xl px-4 py-3">
-              <Users className="size-5 text-flame" aria-hidden />
-              <div><dt className="text-[11px] tracking-wide text-slate-400 uppercase">Format</dt><dd className="font-semibold">Teams of 2–4 · {rounds.length || 3} rounds{domainCount ? ` · ${domainCount} domains` : ""}</dd></div>
-            </div>
+          <p className="mt-5 font-display text-xl font-semibold text-electric sm:text-2xl xl:text-[1.7rem]">“{tagline}”</p>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg 2xl:max-w-3xl 2xl:text-xl">{settings.event_description}</p>
+          <dl className="mt-7 grid gap-3 text-sm sm:flex sm:flex-wrap">
+            {[
+              { icon: CalendarDays, label: "Event date", value: settings.event_date ? formatDate(settings.event_date) : "To be announced" },
+              { icon: MapPin, label: "Venue", value: settings.venue || "To be announced" },
+              { icon: Users, label: "Format", value: `Teams of 2–4 · ${rounds.length || 3} rounds${domainCount ? ` · ${domainCount} domains` : ""}` },
+            ].map((item) => (
+              <div key={item.label} className="flex items-center gap-3 rounded-2xl border border-line bg-white/85 px-4 py-3 shadow-sm backdrop-blur">
+                <span className="grid size-9 place-items-center rounded-xl bg-electric/10 text-electric"><item.icon className="size-4.5" aria-hidden /></span>
+                <div>
+                  <dt className="text-[11px] font-semibold tracking-wide text-muted uppercase">{item.label}</dt>
+                  <dd className="font-semibold text-ink">{item.value}</dd>
+                </div>
+              </div>
+            ))}
           </dl>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row [@media(min-width:1024px)_and_(max-height:820px)]:mt-6">
-            <Link href="/register-team" className={buttonClass("accent", "lg")}>REGISTER YOUR TEAM <ArrowRight className="size-5" /></Link>
-            <Link href="/competition" className={buttonClass("light", "lg")}>EXPLORE THE COMPETITION</Link>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link href="/register-team" className={buttonClass("primary", "lg", "px-8")}>Register your team <ArrowRight className="size-5" /></Link>
+            <Link href="/competition" className={buttonClass("outline", "lg", "px-8")}>Explore the competition</Link>
           </div>
+          <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[13px] font-medium text-slate-500">
+            {["Sanjivani University", "IEEE Region 10", "IEEE Student Branch", "IEEE SDG Club"].map((name) => (
+              <li key={name} className="inline-flex items-center gap-2"><span className="size-1.5 rounded-full bg-electric" aria-hidden />{name}</li>
+            ))}
+          </ul>
           {showCountdown ? <div className="mt-8"><Countdown target={settings.event_date!} label="Event begins in" /></div> : null}
         </Reveal>
-        {/* Tablet & phone: horizontal / stacked track under the text. PC: vertical panel beside it. */}
-        <Reveal delay={0.15} className="mt-12 sm:mt-16 lg:hidden">
-          <CompetitionTrack stages={buildTrack(settings, rounds)} current={settings.current_stage ?? 0} />
+        <Reveal delay={0.15}>
+          <CompetitionTrack
+            dark={false}
+            vertical
+            className="border-white/70 bg-white/80 shadow-[0_30px_80px_-30px_rgb(10_31_68/0.45)] backdrop-blur-xl"
+            stages={buildTrack(settings, rounds)}
+            current={settings.current_stage ?? 0}
+          />
         </Reveal>
-        <Reveal delay={0.15} className="hidden lg:block">
-          <CompetitionTrack vertical stages={buildTrack(settings, rounds)} current={settings.current_stage ?? 0} />
-        </Reveal>
+      </div>
+      <a href="#stats" className="mb-5 hidden flex-col items-center gap-1 self-center text-[11px] font-semibold tracking-[0.3em] text-slate-400 uppercase transition hover:text-electric lg:flex" aria-label="Scroll to competition highlights">
+        Scroll <ChevronDown className="size-4 animate-bounce" />
+      </a>
+    </section>
+  );
+}
+
+/** Key facts directly under the hero. */
+export function StatsStrip({ domainCount, roundCount }: { domainCount: number; roundCount: number }) {
+  const stats = [
+    { icon: Layers, value: String(domainCount || 12), label: "Competition domains" },
+    { icon: Flag, value: String(roundCount || 3), label: "Rounds · Online → PPT → Offline" },
+    { icon: Users, value: "2–4", label: "Innovators per team" },
+    { icon: Building2, value: "1", label: "Grand finale at Sanjivani University" },
+  ];
+  return (
+    <section id="stats" className="relative border-y border-line bg-white py-10 sm:py-12">
+      <div className="site-container grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {stats.map((stat, i) => (
+          <Reveal key={stat.label} delay={i * 0.05}>
+            <div className="card-hover flex h-full flex-col items-start gap-3 rounded-2xl border border-line bg-light/60 p-5 sm:flex-row sm:items-center sm:gap-4 sm:p-6">
+              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-electric/10 text-electric"><stat.icon className="size-6" aria-hidden /></span>
+              <div>
+                <p className="font-display text-3xl font-extrabold text-ink sm:text-4xl">{stat.value}</p>
+                <p className="mt-0.5 text-sm font-medium text-muted">{stat.label}</p>
+              </div>
+            </div>
+          </Reveal>
+        ))}
       </div>
     </section>
   );
@@ -211,7 +252,7 @@ export function PastEventsSection({ events, social }: { events: PastEvent[]; soc
     <section id="events" className="relative overflow-hidden bg-navy-950 py-20 text-white sm:py-24">
       <div className="bg-diamond pointer-events-none absolute inset-0" aria-hidden />
       <div className="pointer-events-none absolute -top-40 -right-40 size-[520px] rounded-full bg-flame/10 blur-[120px]" aria-hidden />
-      <div className="relative mx-auto max-w-7xl 2xl:max-w-[87.5rem] px-4 sm:px-6 lg:px-8">
+      <div className="relative site-container">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
           <SectionHeading dark eyebrow="IEEE SB Sanjivani University" title={<>Our previous <span className="text-flame">events</span></>} description="Talks, competitions and celebrations organized by the IEEE Student Branch — the community behind this competition." />
           <div className="flex gap-2 pb-12">
@@ -549,7 +590,7 @@ export function CtaSection() {
     <section className="relative overflow-hidden bg-ieee py-16 text-white">
       <div className="bg-diamond pointer-events-none absolute inset-0" aria-hidden />
       <div className="pointer-events-none absolute -right-24 -bottom-24 size-96 rounded-full bg-flame/30 blur-[100px]" aria-hidden />
-      <div className="relative mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
+      <div className="site-container relative flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
         <div>
           <h2 className="text-3xl font-bold sm:text-4xl">Ready to turn your idea into <span className="text-flame">impact?</span></h2>
           <p className="mt-2 max-w-xl text-blue-100">Assemble your team of 2–4 innovators, complete verification and register your project.</p>

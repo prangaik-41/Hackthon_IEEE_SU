@@ -62,7 +62,7 @@ export function Footer({ settings }: { settings: EventSettings }) {
     <footer className="relative overflow-hidden bg-navy-950 text-slate-300">
       <div className="bg-flame absolute inset-x-0 top-0 h-1" aria-hidden />
       <div className="bg-diamond pointer-events-none absolute inset-0" aria-hidden />
-      <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 2xl:max-w-[87.5rem]">
+      <div className="site-container relative py-14">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.35fr_0.9fr_0.9fr_1.25fr] lg:gap-8">
           {/* Identity */}
           <div className="sm:col-span-2 lg:col-span-1">

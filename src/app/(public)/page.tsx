@@ -1,6 +1,6 @@
 import {
   AnnouncementsStrip, CategoriesSection, CriteriaSection, CtaSection, FaqSection, HeroSection, HighlightsSection,
-  IntroSection, PastEventsSection, ProcessSection, RoundsSection, SocialSection, TimelineSection,
+  IntroSection, PastEventsSection, ProcessSection, RoundsSection, StatsStrip, TimelineSection,
 } from "@/components/site/home-sections";
 import {
   getCategories, getCriteria, getFaqs, getPastEvents, getProcessSteps, getRounds, getSettings, getTimeline,
@@ -15,17 +15,17 @@ export default async function HomePage() {
   const aboutPhoto = events.find((e) => e.slug === "ieee-coding-challenge-2026")?.cover_image ?? events[0]?.cover_image ?? null;
   return (
     <>
-      <HeroSection settings={settings} registration={registrationState(settings)} events={events} rounds={rounds} domainCount={categories.length} />
+      <HeroSection settings={settings} registration={registrationState(settings)} rounds={rounds} domainCount={categories.length} />
+      <StatsStrip domainCount={categories.length} roundCount={rounds.length} />
       <AnnouncementsStrip announcements={announcements} />
       <IntroSection settings={settings} photo={aboutPhoto} />
       <RoundsSection rounds={rounds} currentStage={settings.current_stage ?? 0} />
+      <CategoriesSection categories={categories} />
       <HighlightsSection settings={settings} />
       <PastEventsSection events={events} social={social} />
-      <CategoriesSection categories={categories} />
       <ProcessSection steps={steps} />
       <TimelineSection events={timeline} settings={settings} />
       <CriteriaSection criteria={criteria} />
-      <SocialSection social={social} />
       <FaqSection faqs={faqs} />
       <CtaSection />
     </>

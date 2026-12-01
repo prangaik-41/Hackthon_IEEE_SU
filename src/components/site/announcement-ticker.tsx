@@ -18,23 +18,23 @@ export function AnnouncementTicker({ items }: { items: TickerItem[] }) {
           tabIndex={hidden ? -1 : undefined}
           className={cn(
             "inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px] whitespace-nowrap transition",
-            item.tone === "registration-open" ? "bg-emerald-400/15 font-semibold text-emerald-300 hover:bg-emerald-400/25" : "text-slate-200 hover:text-flame",
+            item.tone === "registration-open" ? "bg-white/20 font-semibold text-white hover:bg-white/30" : "font-medium text-white/95 hover:text-white hover:underline",
           )}
         >
-          <span className={cn("relative size-2 shrink-0 rounded-full", item.tone === "registration-open" ? "bg-emerald-400" : item.tone === "registration" ? "bg-amber-400" : item.tone === "announcement" ? "bg-flame" : "bg-cyan")} aria-hidden>
-            {item.tone === "registration-open" ? <span className="absolute inset-0 animate-ping rounded-full bg-emerald-400" /> : null}
+          <span className={cn("relative size-2 shrink-0 rounded-full", item.tone === "registration-open" ? "bg-emerald-300" : item.tone === "registration" ? "bg-amber-300" : item.tone === "announcement" ? "bg-flame" : "bg-white")} aria-hidden>
+            {item.tone === "registration-open" ? <span className="absolute inset-0 animate-ping rounded-full bg-emerald-300" /> : null}
           </span>
           {item.text}
-          {item.cta ? <span className="inline-flex items-center gap-0.5 font-semibold text-flame">{item.cta} <ArrowRight className="size-3.5" /></span> : null}
+          {item.cta ? <span className="inline-flex items-center gap-0.5 rounded-full bg-white px-2 py-0.5 text-[12px] font-bold text-electric">{item.cta} <ArrowRight className="size-3.5" /></span> : null}
         </Link>
-        <span className="mx-4 size-1 rotate-45 bg-white/25" aria-hidden />
+        <span className="mx-5 size-1 rotate-45 bg-white/50" aria-hidden />
       </li>
     ));
 
   return (
-    <div className="border-b border-white/10 bg-navy-950/95 backdrop-blur" role="region" aria-label="Announcements">
-      <div className="mx-auto flex h-9 max-w-7xl items-stretch gap-3 px-4 sm:px-6 lg:px-8 2xl:max-w-[87.5rem]">
-        <Link href="/announcements" className="bg-flame my-1 inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 text-[11px] font-bold tracking-wider text-navy-950 uppercase shadow-[0_0_18px_rgba(247,148,29,0.45)]">
+    <div className="ticker-gradient shadow-[0_6px_20px_-12px_rgb(21_101_216/0.7)]" role="region" aria-label="Announcements">
+      <div className="site-container flex h-10 items-stretch gap-3">
+        <Link href="/announcements" className="my-1.5 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3 text-[11px] font-bold tracking-wider text-electric uppercase shadow-sm">
           <Megaphone className="size-3.5" aria-hidden />
           <span className="hidden sm:inline">Announcements</span>
           <span className="sr-only sm:hidden">Announcements</span>
