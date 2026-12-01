@@ -8,7 +8,7 @@ export default async function TermsPage() {
   const items: [string, string][] = [
     ["Acceptance", `By creating an account you agree to these terms and to the official rules of the ${s.event_title}.`],
     ["Accurate information", "You must provide truthful personal, academic and project information. Submitting forged or another person's identity documents leads to disqualification."],
-    ["Teams", "Teams must have exactly four members who have each personally accepted their invitation and completed verification. The Team Leader is responsible for managing the team."],
+    ["Teams", "Teams must have 2 to 4 members who have each personally accepted their invitation and completed verification. The Team Leader is responsible for managing the team."],
     ["Original work", "Projects must be the original work of the team. Third-party components and open-source software must be acknowledged."],
     ["Decisions", "Evaluation outcomes, shortlisting and results are decided by the jury and organizing committee and are final."],
     ["Conduct", "Attempts to bypass platform controls, access other participants' data or disrupt the platform will result in disqualification and may be reported to the institution."],

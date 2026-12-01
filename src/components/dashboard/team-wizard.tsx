@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Copy, Crown, Loader2, ShieldCheck, UserPlus, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, CheckCircle2, Copy, Crown, Loader2, Plus, ShieldCheck, Trash2, UserPlus, Users } from "lucide-react";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Alert } from "@/components/ui/misc";
@@ -17,11 +17,11 @@ type Leader = { full_name: string; personal_email: string; mobile: string; colle
 type Member = { full_name: string; email: string; mobile: string; college: string; department: string; academic_year: string; student_id: string; linkedin_url: string };
 type State = { step: number; team: Team; leader: Leader; members: Member[] };
 
-const STORAGE_KEY = "peip-team-wizard-v1";
+const STORAGE_KEY = "peip-team-wizard-v2";
 const STEPS = [
   { title: "Team information", icon: Users },
   { title: "Team Leader", icon: Crown },
-  { title: "Three members", icon: UserPlus },
+  { title: "Team members", icon: UserPlus },
   { title: "Review & create", icon: CheckCircle2 },
   { title: "Verification", icon: ShieldCheck },
 ];
@@ -29,13 +29,18 @@ const STEPS = [
 const emptyMember = (): Member => ({ full_name: "", email: "", mobile: "", college: "", department: "", academic_year: "", student_id: "", linkedin_url: "" });
 
 export function TeamWizard({
-  accountEmail, accountName, categories, profile,
+  accountEmail, accountName, categories, profile, minTeamSize = 2, maxTeamSize = 4,
 }: {
   accountEmail: string;
   accountName: string;
   categories: { id: string; title: string }[];
   profile: Partial<Leader>;
+  /** Team size limits including the Team Leader (configured by the organizers, 2–4). */
+  minTeamSize?: number;
+  maxTeamSize?: number;
 }) {
+  const minMembers = Math.max(1, minTeamSize - 1);
+  const maxMembers = Math.max(minMembers, maxTeamSize - 1);
   const initial: State = useMemo(() => ({
     step: 0,
     team: { name: "", category_id: "", college: profile.college ?? "", department: profile.department ?? "", academic_year: profile.academic_year ?? "", description: "" },
@@ -44,8 +49,8 @@ export function TeamWizard({
       college: profile.college ?? "", department: profile.department ?? "", academic_year: profile.academic_year ?? "",
       enrollment_no: profile.enrollment_no ?? "", linkedin_url: profile.linkedin_url ?? "",
     },
-    members: [emptyMember(), emptyMember(), emptyMember()],
-  }), [profile, accountName]);
+    members: Array.from({ length: minMembers }, emptyMember),
+  }), [profile, accountName, minMembers]);
 
   const [state, setState] = useState<State>(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -57,9 +62,14 @@ export function TeamWizard({
   useEffect(() => {
     try {
       const saved = sessionStorage.getItem(STORAGE_KEY);
-      if (saved) setState({ ...initial, ...JSON.parse(saved) });
+      if (saved) {
+        const restored = { ...initial, ...JSON.parse(saved) } as State;
+        const members = (Array.isArray(restored.members) ? restored.members : []).slice(0, maxMembers);
+        while (members.length < minMembers) members.push(emptyMember());
+        setState({ ...restored, members });
+      }
     } catch {}
-  }, [initial]);
+  }, [initial, minMembers, maxMembers]);
   useEffect(() => {
     if (!done) sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state, done]);
@@ -68,6 +78,13 @@ export function TeamWizard({
   const setLeader = (k: keyof Leader, v: string) => setState((s) => ({ ...s, leader: { ...s.leader, [k]: v } }));
   const setMember = (i: number, k: keyof Member, v: string) =>
     setState((s) => ({ ...s, members: s.members.map((m, j) => (j === i ? { ...m, [k]: v } : m)) }));
+  const addMember = () =>
+    setState((s) => (s.members.length >= maxMembers ? s : { ...s, members: [...s.members, emptyMember()] }));
+  const removeMember = (i: number) => {
+    setState((s) => (s.members.length <= minMembers ? s : { ...s, members: s.members.filter((_, j) => j !== i) }));
+    setErrors({});
+  };
+  const teamSize = state.members.length + 1;
 
   function validate(step: number): boolean {
     let errs: Record<string, string> = {};
@@ -218,12 +235,25 @@ export function TeamWizard({
         {state.step === 2 && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-xl font-bold">Step 3 · Add three team members</h2>
-              <p className="mt-1 text-sm text-muted">Each member receives a unique, secure invitation link by email. Members join only after they sign in with this email, verify it, review the team and accept.</p>
+              <h2 className="text-xl font-bold">Step 3 · Add your team members</h2>
+              <p className="mt-1 text-sm text-muted">
+                A team has <strong className="text-ink">{minTeamSize} to {maxTeamSize} student innovators</strong> including you, so invite {minMembers === maxMembers ? minMembers : `${minMembers} to ${maxMembers}`} member{maxMembers > 1 ? "s" : ""}.
+                Each member receives a unique, secure invitation link by email and joins only after signing in with that email, verifying it, reviewing the team and accepting.
+              </p>
+              <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-electric/10 px-3 py-1 text-xs font-semibold text-electric" aria-live="polite">
+                <Users className="size-3.5" /> Team size: {teamSize} of {maxTeamSize}
+              </p>
             </div>
             {state.members.map((m, i) => (
               <fieldset key={i} className="rounded-2xl border border-line p-4 sm:p-5">
-                <legend className="px-2 text-sm font-semibold text-electric">Team Member {i + 2}</legend>
+                <legend className="flex items-center gap-3 px-2 text-sm font-semibold text-electric">
+                  Team Member {i + 2}
+                  {state.members.length > minMembers ? (
+                    <button type="button" onClick={() => removeMember(i)} className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-muted transition hover:border-red-300 hover:text-red-600" aria-label={`Remove team member ${i + 2}`}>
+                      <Trash2 className="size-3.5" /> Remove
+                    </button>
+                  ) : null}
+                </legend>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Field label="Full name" htmlFor={`m${i}-name`} required error={err(`m${i}.full_name`)}>
                     <Input id={`m${i}-name`} value={m.full_name} onChange={(e) => setMember(i, "full_name", e.target.value)} aria-invalid={inv(`m${i}.full_name`)} />
@@ -255,6 +285,13 @@ export function TeamWizard({
                 </div>
               </fieldset>
             ))}
+            {state.members.length < maxMembers ? (
+              <button type="button" onClick={addMember} className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-electric/30 bg-electric/5 p-4 text-sm font-semibold text-electric transition hover:border-electric hover:bg-electric/10">
+                <Plus className="size-4" /> Add team member {state.members.length + 2} (optional)
+              </button>
+            ) : (
+              <p className="text-center text-xs text-muted">Maximum team size of {maxTeamSize} reached.</p>
+            )}
           </div>
         )}
 
@@ -280,7 +317,7 @@ export function TeamWizard({
               ))}
             </ul>
             <Alert tone="info" title="What happens next">
-              A unique Team ID is generated and three invitation emails are sent. Your team becomes eligible for registration submission only when all three members accept, all four emails are verified and all four institutional identities are approved.
+              A unique Team ID is generated and {state.members.length} invitation email{state.members.length > 1 ? "s are" : " is"} sent. Your {teamSize}-member team becomes eligible for registration submission only when every invited member accepts, all {teamSize} emails are verified and all {teamSize} institutional identities are approved.
             </Alert>
             {serverError ? <Alert tone="error">{serverError}</Alert> : null}
           </div>
@@ -293,7 +330,7 @@ export function TeamWizard({
             <p className="mt-1 text-muted">Your Team ID</p>
             <p className="mt-1 font-mono text-2xl font-bold tracking-wider text-electric">{done.team_code}</p>
             <p className="mx-auto mt-4 max-w-lg text-sm text-muted">
-              {done.emailed === 3 ? "Invitations were emailed to all three members." : `${done.emailed} of 3 invitation emails were sent.`} Next, complete your own institutional verification.
+              {done.emailed === state.members.length ? `Invitations were emailed to all ${state.members.length} member${state.members.length > 1 ? "s" : ""}.` : `${done.emailed} of ${state.members.length} invitation emails were sent.`} Next, complete your own institutional verification.
             </p>
             {done.manualLinks.length ? (
               <div className="mx-auto mt-6 max-w-2xl text-left">

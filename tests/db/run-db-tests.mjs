@@ -177,11 +177,13 @@ async function main() {
     assert(after.rows[0].n === 2, `member count ${after.rows[0].n}`);
   });
 
-  await test("TEST 3  — registration cannot be submitted with fewer than four members", async () => {
+  await test("TEST 3  — registration cannot be submitted while an invited member has not yet accepted", async () => {
     const id3 = (await admin("select id from public.team_invitations where token_hash = $1", [inv3.t.hash])).rows[0].id;
     await asUser(m3, "select public.accept_invitation($1, $2, true)", [id3, profile("Chitra Member", "PRN003")]);
     const msg = await expectError(asUser(leader, "select public.submit_team_registration($1)", [teamId]), /not yet eligible/);
-    assert(/3 of 4 required members/.test(msg), msg);
+    assert(/awaiting a response/.test(msg), msg);
+    const t = await admin("select status from public.teams where id = $1", [teamId]);
+    assert(t.rows[0].status === "awaiting_member_confirmation", `status ${t.rows[0].status}`);
   });
 
   await test("Unverified email blocks acceptance; email verification is synced from Supabase Auth", async () => {
@@ -410,6 +412,55 @@ async function main() {
     for (const a of ["team.created", "invitation.sent", "invitation.accepted", "member.added", "team.registration_submitted", "team.approve"]) {
       assert(actions.includes(a), `missing audit action ${a}`);
     }
+  });
+
+  await test("Team size — 2 to 4 innovators: solo refused, 2-member team accepted, more than 4 refused, limits configurable", async () => {
+    await asUser(superAdmin, "update public.event_settings set registration_open = true, registration_closes_at = null, member_change_deadline = null where id = 1");
+    const soloLeader = await createUser("solo@student.edu", "Hari Solo");
+    const pairMember = await createUser("pair@student.edu", "Isha Pair");
+    const team = { category_id: categoryId, college: "SU", department: "E&TC", academic_year: "Second Year" };
+    // More than four innovators can never be created.
+    const many = [2, 3, 4, 5].map((slot) => invite(slot, `Extra ${slot}`, `extra${slot}@student.edu`, `PRNX0${slot}`).payload);
+    await expectError(asUser(soloLeader, "select public.create_team($1, $2, $3)", [{ ...team, name: "Too Many" }, profile("Hari Solo", "PRN030"), many]), /at most 3 members/);
+    // A leader alone is a draft team and cannot submit.
+    const r = await asUser(soloLeader, "select public.create_team($1, $2, '[]') as r", [{ ...team, name: "Duo Team" }, profile("Hari Solo", "PRN030")]);
+    const duoId = r.rows[0].r.team_id;
+    let s = await admin("select status from public.teams where id = $1", [duoId]);
+    assert(s.rows[0].status === "draft", `status ${s.rows[0].status}`);
+    const soloMsg = await expectError(asUser(soloLeader, "select public.submit_team_registration($1)", [duoId]), /not yet eligible/);
+    assert(/needs 2 to 4 student innovators/.test(soloMsg), soloMsg);
+    // Invite one member -> a two-member team.
+    const t = token();
+    const pair = invite(2, "Isha Pair", "pair@student.edu", "PRN031");
+    pair.payload.token_hash = t.hash;
+    await asUser(soloLeader, "select public.create_invitation($1, 2, $2, $3)", [duoId, pair.payload, t.hash]);
+    const invId = (await admin("select id from public.team_invitations where team_id = $1 and status = 'pending'", [duoId])).rows[0].id;
+    await asUser(pairMember, "select public.accept_invitation($1, $2, true)", [invId, profile("Isha Pair", "PRN031")]);
+    s = await admin("select status from public.teams where id = $1", [duoId]);
+    assert(s.rows[0].status === "verification_pending", `status ${s.rows[0].status}`);
+    for (const u of [soloLeader, pairMember]) {
+      const doc = await uploadIdDoc(u);
+      await review(officer, doc.docId, "approve");
+    }
+    s = await admin("select status from public.teams where id = $1", [duoId]);
+    assert(s.rows[0].status === "fully_verified", `status ${s.rows[0].status}`);
+    const e = await asUser(soloLeader, "select public.team_eligibility($1) as e", [duoId]);
+    assert(e.rows[0].e.eligible === true && e.rows[0].e.members === 2, JSON.stringify(e.rows[0].e));
+    await asUser(soloLeader, "select public.submit_team_registration($1)", [duoId]);
+    s = await admin("select status from public.teams where id = $1", [duoId]);
+    assert(s.rows[0].status === "registration_submitted", `status ${s.rows[0].status}`);
+    // Limits are configurable within 2..4 and enforced by the database.
+    await expectError(asUser(superAdmin, "update public.event_settings set team_size = 5 where id = 1"), /check constraint|violates/);
+    await expectError(asUser(superAdmin, "update public.event_settings set min_team_size = 3, team_size = 2 where id = 1"), /check constraint|violates/);
+    await expectError(asUser(superAdmin, "update public.event_settings set min_team_size = 1 where id = 1"), /check constraint|violates/);
+    await asUser(superAdmin, "update public.event_settings set team_size = 3 where id = 1");
+    const leader4 = await createUser("leader4@student.edu", "Jay Leader");
+    const r4 = await asUser(leader4, "select public.create_team($1, $2, '[]') as r", [{ ...team, name: "Capped Team" }, profile("Jay Leader", "PRN040")]);
+    const t4 = token();
+    const slot4 = invite(4, "Kiran Four", "kiran4@student.edu", "PRN044");
+    slot4.payload.token_hash = t4.hash;
+    await expectError(asUser(leader4, "select public.create_invitation($1, 4, $2, $3)", [r4.rows[0].r.team_id, slot4.payload, t4.hash]), /at most 3 student innovators/);
+    await asUser(superAdmin, "update public.event_settings set team_size = 4, min_team_size = 2 where id = 1");
   });
 
   await test("Three competition rounds (Online → PPT Submission → Offline) and public previous events", async () => {

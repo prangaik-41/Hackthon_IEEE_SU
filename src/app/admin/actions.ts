@@ -88,7 +88,7 @@ export async function reviewDocumentAction(_: ActionResult | null, f: FormData) 
 const TEXT_SETTINGS = ["event_title", "event_subtitle", "tagline", "event_description", "organizer", "affiliation", "about_text", "eligibility_text", "rules_text", "prizes_text", "venue", "contact_email", "contact_phone", "contact_address", "signatory_name", "signatory_title", "team_id_prefix", "submission_id_prefix", "certificate_id_prefix"];
 const DATE_SETTINGS = ["event_date", "event_end_date", "registration_opens_at", "registration_closes_at", "member_change_deadline", "verification_deadline", "project_submission_deadline"];
 const BOOL_SETTINGS = ["registration_open", "require_institutional_verification", "leader_only_project_submission", "require_team_approval_for_project", "allow_resubmission", "jury_can_view_team_details", "jury_can_view_other_scores"];
-const INT_SETTINGS = ["edition_year", "invitation_expiry_days", "max_id_document_mb", "max_project_file_mb", "current_stage"];
+const INT_SETTINGS = ["edition_year", "invitation_expiry_days", "max_id_document_mb", "max_project_file_mb", "current_stage", "min_team_size", "team_size"];
 
 export async function updateSettingsAction(_: ActionResult | null, f: FormData): Promise<ActionResult> {
   try {
@@ -102,6 +102,13 @@ export async function updateSettingsAction(_: ActionResult | null, f: FormData):
     for (const k of DATE_SETTINGS) if (f.has(k)) patch[k] = fromLocalInput(f.get(k));
     if (f.has("_bools")) for (const k of BOOL_SETTINGS) patch[k] = bool(f, k);
     for (const k of INT_SETTINGS) if (f.has(k)) patch[k] = Number(str(f, k));
+    if (f.has("min_team_size") || f.has("team_size")) {
+      const minSize = Number(patch.min_team_size ?? 2);
+      const maxSize = Number(patch.team_size ?? 4);
+      if (![2, 3, 4].includes(minSize) || ![2, 3, 4].includes(maxSize) || minSize > maxSize) {
+        return { ok: false, error: "Team size must be between 2 and 4 innovators, and the minimum cannot exceed the maximum." };
+      }
+    }
     if (f.has("_files")) {
       patch.required_project_files = f.getAll("required_project_files").map(String).filter((v) => ["abstract", "report", "presentation", "image", "additional"].includes(v));
     }

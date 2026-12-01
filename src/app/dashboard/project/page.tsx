@@ -60,7 +60,7 @@ export default async function ProjectPage() {
       {!canEditRole ? <Alert tone="info" title="View only">Only the Team Leader can edit and submit the project. You can review everything here.</Alert> : null}
       {!teamReady ? (
         <Alert tone="warning" title="Project submission unlocks after team registration">
-          You can save drafts now. Final submission requires a {settings.require_team_approval_for_project ? "team registration approved by the organizers" : "submitted, fully verified four-member team registration"}.
+          You can save drafts now. Final submission requires a {settings.require_team_approval_for_project ? "team registration approved by the organizers" : "submitted, fully verified team registration"}.
         </Alert>
       ) : null}
       {project?.status_note ? <Alert tone="info" title="Note from the organizers">{project.status_note}</Alert> : null}

@@ -7,8 +7,8 @@ export const metadata = { title: "Rules" };
 export default async function RulesPage() {
   const s = await getSettings();
   const core = [
-    "Every team must contain exactly four student innovators.",
-    "Exactly one participant is designated as Team Leader; the other three are Team Members.",
+    "Every team must contain a minimum of 2 and a maximum of 4 student innovators.",
+    "Exactly one participant is designated as Team Leader; the remaining one to three participants are Team Members.",
     "Every member must individually accept their invitation — nobody can be added without consent.",
     "Every member must independently verify their email address.",
     s.require_institutional_verification

@@ -10,7 +10,7 @@ export const metadata = { title: "Competition" };
 export default async function CompetitionPage() {
   const [settings, steps, criteria, rounds] = await Promise.all([getSettings(), getProcessSteps(), getCriteria(), getRounds()]);
   const rules = [
-    "Every team consists of exactly four student innovators: one Team Leader and three Team Members.",
+    "Every team consists of 2 to 4 student innovators: one Team Leader and one to three Team Members.",
     "Each member joins only by personally accepting an invitation sent to their own email address.",
     "Each member verifies their email and uploads institutional proof; both checks are tracked separately.",
     `A participant can belong to only one team in this edition (${settings.edition_year}).`,
@@ -23,7 +23,7 @@ export default async function CompetitionPage() {
       <Section>
         <div className="grid gap-10 lg:grid-cols-2">
           <div>
-            <SectionHeading eyebrow="Format" title="Verified four-member teams" />
+            <SectionHeading eyebrow="Format" title="Verified teams of 2–4 innovators" />
             <ul className="space-y-3">
               {rules.map((r) => (
                 <li key={r} className="flex gap-3 text-sm text-ink"><CheckCircle2 className="mt-0.5 size-5 shrink-0 text-electric" />{r}</li>

@@ -60,8 +60,8 @@ export default async function DashboardOverview() {
         ) : null}
         <EmptyState
           icon={Users}
-          title={reg.open ? "Create your four-member team" : reg.label}
-          description={reg.open ? "As Team Leader you will add three members, each of whom must accept and verify individually." : "Team registration is not open right now. You will be notified when it opens."}
+          title={reg.open ? "Create your team (2–4 innovators)" : reg.label}
+          description={reg.open ? "As Team Leader you will invite one to three members, each of whom must accept and verify individually." : "Team registration is not open right now. You will be notified when it opens."}
           action={reg.open ? <Link href="/dashboard/team/create" className={buttonClass("accent")}>Create a team <ArrowRight className="size-4" /></Link> : null}
         />
       </div>
@@ -91,16 +91,16 @@ export default async function DashboardOverview() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Team ID" value={<span className="font-mono text-xl">{team.team_code}</span>} hint={ctx.categoryTitle ?? "Domain not selected"} icon={Users} />
         <StatCard label="Registration status" value={<span className="text-lg"><TeamStatusBadge status={team.status} /></span>} hint={TEAM_STATUS[team.status].description} icon={ClipboardList} tone="violet" />
-        <StatCard label="Verified innovators" value={`${verifiedCount} / 4`} hint={`${members.length} of 4 members joined`} icon={ShieldCheck} tone="green" />
+        <StatCard label="Verified innovators" value={`${verifiedCount} / ${members.length}`} hint={`${members.length} member${members.length === 1 ? "" : "s"} joined · team size ${settings.min_team_size ?? 2}–${settings.team_size ?? 4}`} icon={ShieldCheck} tone="green" />
         <StatCard label="Project" value={<span className="text-lg">{project ? <ProjectStatusBadge status={project.status} /> : "Not started"}</span>} hint={project?.submission_code ?? "No submission yet"} icon={ClipboardList} tone="cyan" />
       </div>
       <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
         <Card>
-          <CardHeader title="Four-member verification progress" action={<Link href="/dashboard/team" className="text-sm font-semibold text-electric">Manage team</Link>} />
+          <CardHeader title="Team verification progress" action={<Link href="/dashboard/team" className="text-sm font-semibold text-electric">Manage team</Link>} />
           <CardBody className="space-y-4">
-            <ProgressBar label="Members joined" value={members.length} max={4} />
-            <ProgressBar label="Emails verified" value={eligibility?.emails_verified ?? 0} max={4} />
-            {settings.require_institutional_verification ? <ProgressBar label="Institutional identities approved" value={eligibility?.institutions_approved ?? 0} max={4} /> : null}
+            <ProgressBar label={`Members joined (minimum ${settings.min_team_size ?? 2})`} value={members.length} max={settings.team_size ?? 4} />
+            <ProgressBar label="Emails verified" value={eligibility?.emails_verified ?? 0} max={Math.max(members.length, 1)} />
+            {settings.require_institutional_verification ? <ProgressBar label="Institutional identities approved" value={eligibility?.institutions_approved ?? 0} max={Math.max(members.length, 1)} /> : null}
             {eligibility && !eligibility.eligible && !["registration_submitted", "approved"].includes(team.status) ? (
               <ul className="list-disc space-y-1 pl-5 text-sm text-muted">{eligibility.issues.map((i) => <li key={i}>{i}</li>)}</ul>
             ) : null}

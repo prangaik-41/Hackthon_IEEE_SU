@@ -30,7 +30,7 @@ export default async function TeamVerifyPage({ params }: { params: Promise<{ cod
               <dl className="mt-6 grid gap-4 sm:grid-cols-2">
                 {[
                   ["Team ID", info.team_code], ["Team name", info.name], ["Institution", info.college], ["Department", info.department],
-                  ["Domain", info.category ?? "—"], ["Verified members", `${info.member_count} of 4`], ["Approved on", formatDate(info.approved_at)],
+                  ["Domain", info.category ?? "—"], ["Verified members", String(info.member_count)], ["Approved on", formatDate(info.approved_at)],
                   ["Project", info.project_title ?? "Not public"],
                 ].map(([k, v]) => (
                   <div key={k}><dt className="text-xs tracking-wide text-muted uppercase">{k}</dt><dd className="font-semibold">{v}</dd></div>

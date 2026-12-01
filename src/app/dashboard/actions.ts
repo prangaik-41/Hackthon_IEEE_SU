@@ -50,7 +50,7 @@ function fail(e: unknown): { ok: false; error: string } {
 const wizardSchema = z.object({
   team: teamSchema,
   leader: leaderSchema,
-  members: z.array(memberSchema).length(3, "Add exactly three team members."),
+  members: z.array(memberSchema).min(1, "Invite at least one team member — a team has 2 to 4 innovators.").max(3, "A team can have at most four innovators (you plus three members)."),
 });
 export type WizardInput = z.input<typeof wizardSchema>;
 
@@ -61,10 +61,16 @@ export async function createTeamAction(input: WizardInput): Promise<ActionResult
     if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
     const { team, leader, members } = parsed.data;
     const emails = members.map((m) => m.email);
-    if (new Set(emails).size !== 3) return { ok: false, error: "Each team member must have a different email address." };
-    if (emails.includes(user.email.toLowerCase())) return { ok: false, error: "You are the Team Leader — invite three other students." };
+    const settings = await getSettings();
+    const minSize = settings.min_team_size ?? 2;
+    const maxSize = settings.team_size ?? 4;
+    if (members.length + 1 < minSize || members.length + 1 > maxSize) {
+      return { ok: false, error: `A team must have ${minSize} to ${maxSize} student innovators including the Team Leader.` };
+    }
+    if (new Set(emails).size !== emails.length) return { ok: false, error: "Each team member must have a different email address." };
+    if (emails.includes(user.email.toLowerCase())) return { ok: false, error: "You are the Team Leader — invite other students as members." };
     const ids = [leader.enrollment_no, ...members.map((m) => m.student_id)].map((v) => v.replace(/\s/g, "").toUpperCase());
-    if (new Set(ids).size !== 4) return { ok: false, error: "Each participant must have a unique enrollment / student ID." };
+    if (new Set(ids).size !== ids.length) return { ok: false, error: "Each participant must have a unique enrollment / student ID." };
     if (!(await rateLimit("create-team", 5, 3600, user.id))) return { ok: false, error: "Too many attempts. Please try again later." };
 
     const tokens = members.map(() => createInviteToken());

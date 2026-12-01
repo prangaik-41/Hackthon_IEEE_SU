@@ -3,12 +3,12 @@ import type { CertificateType, DocumentStatus, InstitutionStatus, InvitationStat
 export type Tone = "neutral" | "blue" | "cyan" | "green" | "amber" | "red" | "violet" | "orange";
 
 export const TEAM_STATUS: Record<TeamStatus, { label: string; tone: Tone; description: string }> = {
-  draft: { label: "Draft", tone: "neutral", description: "Team created. Invite three members to continue." },
+  draft: { label: "Draft", tone: "neutral", description: "Team created. Invite one to three members to continue (teams have 2–4 innovators)." },
   invitation_pending: { label: "Invitation Pending", tone: "amber", description: "Invitations have been sent and await responses." },
   awaiting_member_confirmation: { label: "Awaiting Member Confirmation", tone: "amber", description: "Some members have joined; others still need to accept." },
-  verification_pending: { label: "Verification Pending", tone: "blue", description: "All four members joined. Individual verification is in progress." },
+  verification_pending: { label: "Verification Pending", tone: "blue", description: "All team members joined. Individual verification is in progress." },
   partially_verified: { label: "Partially Verified", tone: "cyan", description: "Some members are fully verified." },
-  fully_verified: { label: "Fully Verified", tone: "green", description: "All four members are verified. The leader can submit the registration." },
+  fully_verified: { label: "Fully Verified", tone: "green", description: "All team members are verified. The leader can submit the registration." },
   registration_submitted: { label: "Registration Submitted", tone: "violet", description: "Awaiting review by the organizing committee." },
   approved: { label: "Approved", tone: "green", description: "Registration approved by the organizers." },
   rejected: { label: "Rejected", tone: "red", description: "Registration was not approved." },

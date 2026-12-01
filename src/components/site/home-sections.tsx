@@ -86,7 +86,7 @@ export function HeroSection({ settings, registration, events, rounds, domainCoun
             </div>
             <div className="glass flex items-center gap-3 rounded-2xl px-4 py-3">
               <Users className="size-5 text-flame" aria-hidden />
-              <div><dt className="text-[11px] tracking-wide text-slate-400 uppercase">Format</dt><dd className="font-semibold">Teams of 4 · {rounds.length || 3} rounds{domainCount ? ` · ${domainCount} domains` : ""}</dd></div>
+              <div><dt className="text-[11px] tracking-wide text-slate-400 uppercase">Format</dt><dd className="font-semibold">Teams of 2–4 · {rounds.length || 3} rounds{domainCount ? ` · ${domainCount} domains` : ""}</dd></div>
             </div>
           </dl>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row [@media(min-width:1024px)_and_(max-height:820px)]:mt-6">
@@ -168,7 +168,7 @@ export function RoundsSection({ rounds, currentStage }: { rounds: Round[]; curre
   const list = rounds.filter((r) => r.is_active).sort((a, b) => (a.round_no ?? a.sort_order) - (b.round_no ?? b.sort_order)).slice(0, 3);
   return (
     <Section dark id="rounds">
-      <SectionHeading dark eyebrow="Competition format" title={<>Three rounds. <span className="text-flame">One stage.</span></>} description="Every verified four-member team progresses through an online round, a presentation submission and an offline finale at Sanjivani University." />
+      <SectionHeading dark eyebrow="Competition format" title={<>Three rounds. <span className="text-flame">One stage.</span></>} description="Every verified team progresses through an online round, a presentation submission and an offline finale at Sanjivani University." />
       <div className="relative grid gap-5 md:grid-cols-3">
         {list.map((r, i) => {
           const meta = MODE_META[r.mode ?? "online"];
@@ -232,7 +232,7 @@ export function PastEventsSection({ events, social }: { events: PastEvent[]; soc
 // Highlights
 // ---------------------------------------------------------------------------
 const HIGHLIGHTS = [
-  { icon: Users, title: "Four innovators per team", text: "Every team has exactly four verified student innovators." },
+  { icon: Users, title: "2–4 innovators per team", text: "Every team has two to four verified student innovators." },
   { icon: Crown, title: "One designated team leader", text: "The team creator leads, invites members and submits the project." },
   { icon: ShieldCheck, title: "Individual verification", text: "Each member verifies their email and institutional identity separately." },
   { icon: Presentation, title: "Project showcase", text: "Selected projects are featured in the public innovation showcase." },
@@ -552,7 +552,7 @@ export function CtaSection() {
       <div className="relative mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
         <div>
           <h2 className="text-3xl font-bold sm:text-4xl">Ready to turn your idea into <span className="text-flame">impact?</span></h2>
-          <p className="mt-2 max-w-xl text-blue-100">Assemble your four-member team, complete verification and register your project.</p>
+          <p className="mt-2 max-w-xl text-blue-100">Assemble your team of 2–4 innovators, complete verification and register your project.</p>
         </div>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
           <Link href="/register-team" className={buttonClass("accent", "lg")}>Register your team <ArrowRight className="size-5" /></Link>

@@ -24,7 +24,7 @@ export default async function AdminCertificates() {
   ]);
   return (
     <div className="space-y-6">
-      <PageHeader eyebrow="Recognition" title="Certificates" description="Certificates can only be issued to approved teams whose four members are fully verified and who have an eligible submitted project." />
+      <PageHeader eyebrow="Recognition" title="Certificates" description="Certificates can only be issued to approved teams whose members are all fully verified and who have an eligible submitted project." />
       <Card>
         <CardHeader title="Issue certificates to a team" description={`Signatory: ${settings.signatory_name ?? "not set"}${settings.signatory_title ? `, ${settings.signatory_title}` : ""} (configure in Event settings).`} />
         <CardBody>

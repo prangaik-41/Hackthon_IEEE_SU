@@ -72,7 +72,7 @@ export default async function AdminTeams({ searchParams }: { searchParams: Promi
                 <Td><Link href={`/admin/teams/${t.id}`} className="font-semibold text-electric hover:underline">{t.name}</Link><p className="font-mono text-xs text-muted">{t.team_code}</p></Td>
                 <Td>{t.category?.title ?? "—"}</Td>
                 <Td className="text-sm">{t.college}<p className="text-xs text-muted">{t.department}</p></Td>
-                <Td>{t.team_members?.[0]?.count ?? 0} / 4</Td>
+                <Td>{t.team_members?.[0]?.count ?? 0} / {settings.team_size ?? 4}</Td>
                 <Td><TeamStatusBadge status={t.status as TeamStatus} /></Td>
                 <Td className="whitespace-nowrap text-sm text-muted">{formatDate(t.created_at)}</Td>
               </tr>

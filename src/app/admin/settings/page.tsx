@@ -54,7 +54,12 @@ export default async function SettingsPage() {
             {dt("verification_deadline", "Verification deadline")}
             {dt("project_submission_deadline", "Project submission deadline")}
             <Field label="Invitation validity (days)" htmlFor="invitation_expiry_days" required><Input id="invitation_expiry_days" name="invitation_expiry_days" type="number" min={1} max={60} defaultValue={s.invitation_expiry_days} /></Field>
-            <Field label="Team size" htmlFor="team_size" required hint="Fixed at four by the competition rules (enforced by the database)."><Input id="team_size" value={s.team_size} disabled /></Field>
+            <Field label="Minimum team size" htmlFor="min_team_size" required hint="Including the Team Leader. Enforced by the database.">
+              <Select id="min_team_size" name="min_team_size" defaultValue={String(s.min_team_size ?? 2)}>{[2, 3, 4].map((n) => <option key={n} value={n}>{n} innovators</option>)}</Select>
+            </Field>
+            <Field label="Maximum team size" htmlFor="team_size" required hint="Including the Team Leader (up to 4).">
+              <Select id="team_size" name="team_size" defaultValue={String(s.team_size ?? 4)}>{[2, 3, 4].map((n) => <option key={n} value={n}>{n} innovators</option>)}</Select>
+            </Field>
           </CardBody>
         </Card>
         <Card>

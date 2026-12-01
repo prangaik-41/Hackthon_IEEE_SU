@@ -16,7 +16,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <div className="relative">
           <h2 className="text-5xl leading-tight font-extrabold"><EventTitle title={s.event_title} /></h2>
           <p className="mt-2 font-display text-lg font-semibold tracking-wide text-white/90 uppercase">{s.event_subtitle}</p>
-          <p className="mt-4 max-w-md text-slate-300">{s.tagline} Build a verified four-member team, register your project and pitch it to an expert jury.</p>
+          <p className="mt-4 max-w-md text-slate-300">{s.tagline} Build a verified team of 2–4 innovators, register your project and pitch it to an expert jury.</p>
         </div>
         <div className="relative">
           <PartnerLogos />

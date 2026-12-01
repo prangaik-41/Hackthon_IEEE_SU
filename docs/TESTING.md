@@ -18,8 +18,8 @@ responsive **51/51 page-viewport checks passed** (17 pages × 3 viewports, inclu
 | # | Scenario | Automated coverage | Manual check in the UI |
 |---|---|---|---|
 | 1 | Team created with unique Team ID | `TEST 1` (`IEEE-PEIP-2026-0001`) | Wizard success screen |
-| 2 | Leader invites three students | `TEST 2` (3 pending, token lookup, unknown token rejected, token hash unreadable) | `/dashboard/team` |
-| 3 | Cannot submit with three members | `TEST 3` | Submit button disabled + checklist |
+| 2 | Leader invites up to three students | `TEST 2` (3 pending, token lookup, unknown token rejected, token hash unreadable) | `/dashboard/team` |
+| 3 | Cannot submit while an invitation is pending / below 2 members | `TEST 3` + *Team size* test (solo refused, 2-member team accepted, >4 refused, admin limits) | Submit button disabled + checklist |
 | 4 | No joining without accepting | `TEST 4` (wrong email, no consent, direct insert all rejected) | `/invite/[token]` |
 | 5 | Unverified member blocks full verification | `TEST 5` (status `partially_verified`) + unverified-email acceptance blocked | Verification table |
 | 6 | One active team per participant | `TEST 6` + superseded invitations; duplicate PRN and team name rejected | Error toasts |
@@ -38,8 +38,8 @@ member changes locked after submission; rate limiter; audit-log completeness; an
 approved public data.
 
 ## Manual end-to-end script (staging)
-Use five browser profiles (leader, three members, admin) plus a jury account:
-1. Leader signs up, verifies (link or OTP), creates the team with three member emails.
+Use up to five browser profiles (leader, one to three members, admin) plus a jury account:
+1. Leader signs up, verifies (link or OTP), creates the team with one to three member emails (teams have 2–4 innovators).
 2. Each member opens their invitation, signs up with the invited email, verifies, accepts.
 3. Everyone uploads an ID; the officer rejects one with a reason; that member re-uploads; officer approves.
 4. Leader submits registration; admin requests correction; leader resubmits; admin approves.

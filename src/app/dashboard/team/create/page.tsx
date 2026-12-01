@@ -19,7 +19,7 @@ export default async function CreateTeamPage() {
   const reg = registrationState(settings);
   return (
     <div>
-      <PageHeader eyebrow="Team registration" title="Register your four-member team" description="Exactly four student innovators: you as Team Leader plus three invited members who must each accept and verify individually." />
+      <PageHeader eyebrow="Team registration" title="Register your team" description={`${settings.min_team_size ?? 2} to ${settings.team_size ?? 4} student innovators: you as Team Leader plus ${Math.max(1, (settings.min_team_size ?? 2) - 1)}–${(settings.team_size ?? 4) - 1} invited members who must each accept and verify individually.`} />
       {!reg.open ? (
         <EmptyState icon={CalendarX} title={reg.label} description="Team registration is not open at the moment. You will be notified when it opens." />
       ) : (
@@ -27,6 +27,8 @@ export default async function CreateTeamPage() {
           accountEmail={user.email}
           accountName={user.account.full_name ?? ""}
           categories={categories.map((c) => ({ id: c.id, title: c.title }))}
+          minTeamSize={settings.min_team_size ?? 2}
+          maxTeamSize={settings.team_size ?? 4}
           profile={{
             full_name: profile?.full_name ?? "", personal_email: profile?.personal_email ?? "", mobile: profile?.mobile ?? "",
             college: profile?.college ?? "", department: profile?.department ?? "", academic_year: profile?.academic_year ?? "",

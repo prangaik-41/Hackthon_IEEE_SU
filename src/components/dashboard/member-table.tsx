@@ -3,14 +3,15 @@ import { EmailBadge, InstitutionBadge, InvitationStatusBadge } from "@/component
 import { Table, Td, Th } from "@/components/ui/misc";
 import type { Invitation, TeamMemberView } from "@/lib/types";
 
-/** The four-slot verification overview shown to team members and staff. */
+/** The per-member verification overview (Team Leader + up to three members) shown to team members and staff. */
 export function MemberVerificationTable({
-  members, invitations, actions,
+  members, invitations, actions, maxSlots = 4, minSlots = 2,
 }: {
-  members: TeamMemberView[]; invitations: Invitation[];
+  members: TeamMemberView[]; invitations: Invitation[]; maxSlots?: number; minSlots?: number;
   actions?: (slot: number, member: TeamMemberView | null, invitation: Invitation | null) => React.ReactNode;
 }) {
-  const slots = [1, 2, 3, 4];
+  // Always list filled/invited slots; open slots are shown up to the maximum team size.
+  const slots = [1, 2, 3, 4].filter((s) => s <= maxSlots || members.some((m) => m.slot === s) || invitations.some((i) => i.slot === s && i.status === "pending"));
   return (
     <Table>
       <thead>
@@ -34,7 +35,7 @@ export function MemberVerificationTable({
                     <p className="text-xs text-muted">{invitation.email} · invited</p>
                   </div>
                 ) : (
-                  <p className="flex items-center gap-2 text-muted"><UserPlus className="size-4" /> Open slot</p>
+                  <p className="flex items-center gap-2 text-muted"><UserPlus className="size-4" /> {slot <= minSlots ? "Open slot (required)" : "Open slot (optional)"}</p>
                 )}
               </Td>
               <Td>

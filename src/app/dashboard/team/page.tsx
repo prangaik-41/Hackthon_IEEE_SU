@@ -44,7 +44,13 @@ export default async function TeamPage() {
   const canChangeMembers = team.member_changes_unlocked || (editableStatus && (!deadline || new Date(deadline).getTime() > Date.now()));
   const submitted = ["registration_submitted", "approved"].includes(team.status);
   const qr = team.status === "approved" ? await QRCode.toDataURL(`${siteUrl()}/verify/team/${team.team_code}`, { margin: 1, width: 220, color: { dark: "#071426", light: "#ffffff" } }) : null;
-  const openSlots = [2, 3, 4].filter((s) => !members.some((m) => m.slot === s) && !invitations.some((i) => i.slot === s && i.status === "pending"));
+  const maxSize = settings.team_size ?? 4;
+  const minSize = settings.min_team_size ?? 2;
+  // Only the next free slot is offered, so the leader adds members one at a time up to the maximum team size.
+  const openSlots = [2, 3, 4]
+    .filter((s) => s <= maxSize && !members.some((m) => m.slot === s) && !invitations.some((i) => i.slot === s && i.status === "pending"))
+    .slice(0, 1);
+  const filled = members.length + invitations.filter((i) => i.status === "pending").length;
 
   return (
     <div className="space-y-6">
@@ -69,6 +75,8 @@ export default async function TeamPage() {
           <MemberVerificationTable
             members={members}
             invitations={invitations}
+            maxSlots={maxSize}
+            minSlots={minSize}
             actions={isLeader ? (slot, member, invitation) => (
               <div className="flex justify-end gap-2">
                 {member && member.role !== "leader" && canChangeMembers ? (
@@ -100,7 +108,7 @@ export default async function TeamPage() {
 
       {isLeader && openSlots.length && canChangeMembers ? (
         <Card>
-          <CardHeader title="Invite a member" description="The invitee must sign in with this email, verify it and accept. They are never added without consent." />
+          <CardHeader title={filled < minSize ? "Invite a member (required)" : "Invite another member (optional)"} description={`Teams have ${minSize} to ${maxSize} student innovators including the Team Leader. The invitee must sign in with this email, verify it and accept — they are never added without consent.`} />
           <CardBody className="space-y-8">
             {openSlots.map((slot) => (
               <ActionForm key={slot} action={inviteMemberAction} resetOnSuccess className="scroll-mt-24" >
@@ -133,11 +141,11 @@ export default async function TeamPage() {
             {eligibility ? (
               <ul className="space-y-2.5 text-sm">
                 {[
-                  [eligibility.members === 4, `Exactly four members (${eligibility.members}/4)`],
+                  [eligibility.members >= minSize && eligibility.members <= maxSize, `${minSize} to ${maxSize} members (${eligibility.members} joined)`],
                   [eligibility.leaders === 1, "One designated Team Leader"],
-                  [eligibility.pending_invitations === 0 && eligibility.members === 4, "All three invitations accepted"],
-                  [eligibility.emails_verified === 4, `All four emails verified (${eligibility.emails_verified}/4)`],
-                  ...(eligibility.institutional_required ? [[eligibility.institutions_approved === 4, `All four institutional identities approved (${eligibility.institutions_approved}/4)`] as [boolean, string]] : []),
+                  [eligibility.pending_invitations === 0, eligibility.pending_invitations ? `No pending invitations (${eligibility.pending_invitations} awaiting response)` : "No pending invitations"],
+                  [eligibility.emails_verified === eligibility.members, `All member emails verified (${eligibility.emails_verified}/${eligibility.members})`],
+                  ...(eligibility.institutional_required ? [[eligibility.institutions_approved === eligibility.members, `All institutional identities approved (${eligibility.institutions_approved}/${eligibility.members})`] as [boolean, string]] : []),
                 ].map(([ok, label]) => (
                   <li key={String(label)} className="flex items-center gap-2">
                     {ok ? <CheckCircle2 className="size-5 text-emerald-500" /> : <XCircle className="size-5 text-slate-300" />}

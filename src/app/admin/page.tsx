@@ -33,7 +33,7 @@ export default async function AdminOverview() {
         <StatCard label="Verified participants" value={stats.verified_participants} hint={`of ${stats.team_participants} in teams`} icon={UserCheck} tone="green" />
         <StatCard label="Pending verifications" value={stats.pending_verifications} icon={Hourglass} tone="amber" />
         <StatCard label="Fully verified teams" value={stats.fully_verified_teams} hint={`${stats.approved_teams} approved`} icon={ShieldCheck} tone="green" />
-        <StatCard label="Incomplete teams" value={stats.incomplete_teams} hint="fewer than 4 members" icon={Users} tone="orange" />
+        <StatCard label="Incomplete teams" value={stats.incomplete_teams} hint="below the minimum team size" icon={Users} tone="orange" />
         <StatCard label="Projects submitted" value={stats.projects_submitted} icon={FileCheck2} tone="blue" />
         <StatCard label="Pending evaluation" value={stats.projects_pending_evaluation} hint={`${stats.evaluations_submitted}/${stats.assignments_total} evaluations done`} icon={ClipboardCheck} tone="violet" />
         <StatCard label="Shortlisted teams" value={stats.shortlisted_teams} icon={Trophy} tone="orange" />
@@ -45,7 +45,7 @@ export default async function AdminOverview() {
       <Card>
         <CardBody className="flex flex-wrap items-center gap-3 text-sm">
           <CheckCircle2 className="size-5 text-emerald-500" />
-          Business rules enforced by the database: exactly four members, one leader, consent-based joining, separate email and institutional verification, one team per participant and unique enrollment numbers.
+          Business rules enforced by the database: 2 to 4 members per team, one leader, consent-based joining, separate email and institutional verification, one team per participant and unique enrollment numbers.
         </CardBody>
       </Card>
     </div>

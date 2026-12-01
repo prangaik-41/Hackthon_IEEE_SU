@@ -5,7 +5,7 @@ Official competition platform.
 **IEEE Student Branch, Sanjivani University · IEEE Region 10**
 *“From Ideas to Engineering Impact.”*
 
-A full-stack competition management platform: public event website, verified **four-member** team
+A full-stack competition management platform: public event website, verified **2–4 member** team
 registration, individual email + institutional verification, project submission, jury evaluation,
 shortlisting, public results, certificates with public verification, notifications, analytics and exports.
 
@@ -23,7 +23,7 @@ shortlisting, public results, certificates with public verification, notificatio
 | Public site | Photo-backdrop hero with live countdown (once a date is set), about, highlights, dynamic categories (placeholder until announced), 9-step process, timeline, weighted evaluation criteria, FAQ, announcements, showcase with search, results, certificate & team verification, privacy & terms |
 | Auth | Supabase Auth email/password, verification by link **or** 6-digit OTP, login, forgot/reset password, session refresh via `proxy.ts`, rate-limited server actions |
 | Roles | Super Administrator, Competition Administrator, Verification Officer, Jury/Evaluator, Team Leader, Team Member (leader/member derived from team membership) |
-| Four-member teams | Multi-step wizard (state preserved), atomic team + invitations creation, Team ID `IEEE-PEIP-2026-0001` (configurable), secure hashed invitation tokens, consent-based acceptance with matching verified email, resend/cancel/replace/leave, deadline locks, admin unlocks, full audit trail |
+| Teams of 2–4 | Multi-step wizard with add/remove member slots (state preserved), team size limits configurable by admins within 2–4 and enforced in the database, atomic team + invitations creation, Team ID `IEEE-PEIP-2026-0001` (configurable), secure hashed invitation tokens, consent-based acceptance with matching verified email, resend/cancel/replace/leave, deadline locks, admin unlocks, full audit trail |
 | Verification | Email (synced from Supabase Auth) and institutional document review tracked **separately**; approve / reject / request resubmission with reviewer, timestamp, reason and notes; private storage with RLS |
 | Projects | Full registration form, drafts, direct-to-storage uploads with server-side magic-byte validation, required-file rules, deadline enforcement, versioned submissions, Submission ID, PDF receipt |
 | Jury | Assigned projects only, conflict-of-interest declaration, configurable criteria/weights/max scores, drafts, final submit, automatic weighted score, history; other jurors' scores hidden unless permitted |

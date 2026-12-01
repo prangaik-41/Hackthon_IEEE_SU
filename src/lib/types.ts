@@ -25,7 +25,10 @@ export interface EventSettings {
   team_id_prefix: string;
   submission_id_prefix: string;
   certificate_id_prefix: string;
+  /** Maximum team size including the Team Leader (2–4). */
   team_size: number;
+  /** Minimum team size including the Team Leader (2–4). */
+  min_team_size: number;
   event_date: string | null;
   event_end_date: string | null;
   venue: string | null;
@@ -205,6 +208,8 @@ export interface Eligibility {
   emails_verified: number;
   institutions_approved: number;
   institutional_required: boolean;
+  min_team_size?: number;
+  max_team_size?: number;
   eligible: boolean;
   issues: string[];
 }

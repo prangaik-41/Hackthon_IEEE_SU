@@ -14,7 +14,7 @@ export default async function PublicLayout({ children }: { children: React.React
     ? {
         id: "registration",
         tone: "registration-open",
-        text: `Registration has started${settings.registration_closes_at ? ` — closes ${formatDate(settings.registration_closes_at)}` : ""}. Build your four-member team!`,
+        text: `Registration has started${settings.registration_closes_at ? ` — closes ${formatDate(settings.registration_closes_at)}` : ""}. Build your team of 2–4 innovators!`,
         href: "/register-team",
         cta: "Register now",
       }

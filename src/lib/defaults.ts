@@ -19,6 +19,7 @@ export const DEFAULT_SETTINGS: EventSettings = {
   submission_id_prefix: "PEIP-SUB",
   certificate_id_prefix: "PEIP-CERT",
   team_size: 4,
+  min_team_size: 2,
   event_date: null,
   event_end_date: null,
   venue: null,
@@ -100,7 +101,7 @@ export const SOCIAL = {
 
 const STEP_ROWS: [string, string, string][] = [
   ["Create Your Account", "Sign up with your institutional email address and verify it.", "UserPlus"],
-  ["Build Your Four-Member Team", "The Team Leader creates the team and invites exactly three members.", "Users"],
+  ["Build Your Team (2–4 Members)", "The Team Leader creates the team and invites one to three members.", "Users"],
   ["Complete Individual Verification", "Every innovator verifies their email and uploads institutional proof.", "ShieldCheck"],
   ["Register Your Project", "Describe the problem, your solution and the technology behind it.", "ClipboardList"],
   ["Round 1 — Online Round", "The first competition round is conducted online.", "Globe2"],
@@ -113,8 +114,8 @@ export const DEFAULT_STEPS: ProcessStep[] = STEP_ROWS.map(([title, description, 
 
 const TIMELINE_ROWS: [string, string, string][] = [
   ["registration_opening", "Registration Opens", "Team registration and invitations begin."],
-  ["registration_closing", "Registration Closes", "Last date to complete four-member team registration."],
-  ["verification_deadline", "Verification Deadline", "All four members must complete individual verification."],
+  ["registration_closing", "Registration Closes", "Last date to complete team registration (2–4 members)."],
+  ["verification_deadline", "Verification Deadline", "Every team member must complete individual verification."],
   ["round1_online", "Round 1 — Online Round", "The online round for verified teams."],
   ["submission_deadline", "Round 2 — PPT Submission Deadline", "Last date to submit the project presentation and documents."],
   ["shortlist", "Shortlist Announcement", "Teams qualifying for the offline round are announced."],
