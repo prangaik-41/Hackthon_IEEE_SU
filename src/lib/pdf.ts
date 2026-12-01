@@ -56,35 +56,47 @@ async function header(doc: PDFDocument, page: PDFPage, bold: PDFFont, regular: P
   const { width, height } = page.getSize();
   page.drawRectangle({ x: 0, y: height - 110, width, height: 110, color: NAVY });
   page.drawRectangle({ x: 0, y: height - 113, width, height: 3, color: CYAN });
+  // Order: Sanjivani University, IEEE Region 10 SAC, IEEE Student Branch, IEEE SDG Club.
   const su = await loadLogo(doc, "su-logo.png");
+  const r10 = await loadLogo(doc, "ieee-r10-sac-white.png");
   const sb = await loadLogo(doc, "ieee-sb.png");
   const sdg = await loadLogo(doc, "ieee-sdg-club.png");
-  const r10 = await loadLogo(doc, "ieee-r10-sac-white.png");
+  let lx = 26;
   if (su) {
-    page.drawRectangle({ x: 28, y: height - 92, width: 66, height: 72, color: rgb(1, 1, 1) });
-    const sw = 56;
-    page.drawImage(su, { x: 33, y: height - 88, width: sw, height: (sw * su.height) / su.width });
+    page.drawRectangle({ x: lx, y: height - 90, width: 60, height: 68, color: rgb(1, 1, 1) });
+    const sw = 50;
+    page.drawImage(su, { x: lx + 5, y: height - 86, width: sw, height: (sw * su.height) / su.width });
+    lx += 68;
   }
-  if (sb) page.drawImage(sb, { x: 101, y: height - 90, width: 66, height: 66 });
-  if (sdg) page.drawImage(sdg, { x: 173, y: height - 90, width: 66, height: 66 });
   if (r10) {
-    const w = 118;
-    page.drawImage(r10, { x: width - w - 28, y: height - 68, width: w, height: (w * r10.height) / r10.width });
+    const rw = 104;
+    page.drawImage(r10, { x: lx, y: height - 56 - (rw * r10.height) / r10.width / 2, width: rw, height: (rw * r10.height) / r10.width });
+    lx += rw + 8;
   }
-  // Title sits between the left logos and the Region 10 mark; wrap it so it never overlaps.
-  const textX = 250;
-  const maxW = width - 28 - 118 - 12 - textX;
-  const titleLines = wrap(eventTitle, bold, 14, maxW).slice(0, 2);
-  const orgLines = wrap(organizer, regular, 8, maxW).slice(0, 2);
-  let ty = height - 34 - (titleLines.length === 1 ? 10 : 0);
+  if (sb) {
+    page.drawImage(sb, { x: lx, y: height - 86, width: 60, height: 60 });
+    lx += 66;
+  }
+  if (sdg) {
+    page.drawImage(sdg, { x: lx, y: height - 86, width: 60, height: 60 });
+    lx += 60;
+  }
+  page.drawLine({ start: { x: lx + 10, y: height - 26 }, end: { x: lx + 10, y: height - 86 }, thickness: 0.6, color: rgb(0.35, 0.45, 0.6) });
+
+  // Title wraps in the space to the right of the logos.
+  const textX = lx + 20;
+  const maxW = width - 24 - textX;
+  const titleLines = wrap(eventTitle, bold, 13, maxW).slice(0, 3);
+  const orgLines = wrap(organizer, regular, 7.5, maxW).slice(0, 3);
+  let ty = height - 32 - (titleLines.length === 1 ? 8 : 0);
   for (const line of titleLines) {
-    page.drawText(line, { x: textX, y: ty, size: 14, font: bold, color: rgb(1, 1, 1) });
-    ty -= 17;
+    page.drawText(line, { x: textX, y: ty, size: 13, font: bold, color: rgb(1, 1, 1) });
+    ty -= 15;
   }
   ty -= 2;
   for (const line of orgLines) {
-    page.drawText(line, { x: textX, y: ty, size: 8, font: regular, color: rgb(0.7, 0.78, 0.9) });
-    ty -= 10;
+    page.drawText(line, { x: textX, y: ty, size: 7.5, font: regular, color: rgb(0.7, 0.78, 0.9) });
+    ty -= 9;
   }
 }
 
@@ -187,14 +199,25 @@ export async function certificatePdf(input: {
   page.drawRectangle({ x: 18, y: height - 30, width: width - 36, height: 12, color: NAVY });
   page.drawRectangle({ x: 18, y: 18, width: width - 36, height: 6, color: BLUE });
 
+  // Order (left to right): Sanjivani University, IEEE Region 10 SAC, IEEE Student Branch, IEEE SDG Club.
   const su = await loadLogo(doc, "su-logo.png");
+  const r10 = await loadLogo(doc, "ieee-r10-sac.png");
   const sb = await loadLogo(doc, "ieee-sb.png");
   const sdg = await loadLogo(doc, "ieee-sdg-club.png");
-  const r10 = await loadLogo(doc, "ieee-r10-sac.png");
-  if (su) page.drawImage(su, { x: 60, y: height - 142, width: 92, height: (92 * su.height) / su.width });
-  if (sb) page.drawImage(sb, { x: width / 2 - 88, y: height - 138, width: 82, height: 82 });
-  if (sdg) page.drawImage(sdg, { x: width / 2 + 6, y: height - 138, width: 82, height: 82 });
-  if (r10) page.drawImage(r10, { x: width - 230, y: height - 112, width: 170, height: (170 * r10.height) / r10.width });
+  const rowCenter = height - 98;
+  const marks: { img: typeof su; w: number }[] = [
+    { img: su, w: 90 }, { img: r10, w: 180 }, { img: sb, w: 82 }, { img: sdg, w: 82 },
+  ];
+  const present = marks.filter((m) => m.img);
+  const totalW = present.reduce((sum, m) => sum + m.w, 0);
+  const gap = (width - 120 - totalW) / Math.max(1, present.length - 1);
+  let cx = 60;
+  for (const m of present) {
+    const img = m.img!;
+    const h = (m.w * img.height) / img.width;
+    page.drawImage(img, { x: cx, y: rowCenter - h / 2, width: m.w, height: h });
+    cx += m.w + gap;
+  }
 
   centered(page, input.typeLabel.toUpperCase(), height - 185, bold, 26, NAVY);
   centered(page, `${input.eventTitle} ${new Date(input.issueDate).getFullYear()}`, height - 210, regular, 13, BLUE);
