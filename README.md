@@ -65,5 +65,6 @@ Lucide · Supabase (PostgreSQL, Auth, Storage, RLS) · Resend · Recharts · pdf
 
 ## Branding
 
-Official marks in `public/brand/` (IEEE SB Sanjivani University, Sanjivani University, IEEE Region 10) were supplied
-by the organizers. Replace them there if updated artwork is issued.
+Official marks in `public/brand/` were supplied by the organizers and appear in this order: Sanjivani University
+(`su-logo.png`), IEEE Student Branch Sanjivani University (`ieee-sb.png`) and IEEE Region 10 Student Activities
+Committee (`ieee-r10-sac.png`, plus `ieee-r10-sac-white.png` for dark backgrounds). Replace them there if updated artwork is issued.

@@ -56,15 +56,34 @@ async function header(doc: PDFDocument, page: PDFPage, bold: PDFFont, regular: P
   const { width, height } = page.getSize();
   page.drawRectangle({ x: 0, y: height - 110, width, height: 110, color: NAVY });
   page.drawRectangle({ x: 0, y: height - 113, width, height: 3, color: CYAN });
+  const su = await loadLogo(doc, "su-logo.png");
   const sb = await loadLogo(doc, "ieee-sb.png");
-  const r10 = await loadLogo(doc, "ieee-r10-white.png");
-  if (sb) page.drawImage(sb, { x: 36, y: height - 96, width: 82, height: 82 });
-  if (r10) {
-    const w = 120;
-    page.drawImage(r10, { x: width - w - 36, y: height - 80, width: w, height: (w * r10.height) / r10.width });
+  const r10 = await loadLogo(doc, "ieee-r10-sac-white.png");
+  if (su) {
+    page.drawRectangle({ x: 30, y: height - 96, width: 76, height: 82, color: rgb(1, 1, 1) });
+    const sw = 64;
+    page.drawImage(su, { x: 36, y: height - 92, width: sw, height: (sw * su.height) / su.width });
   }
-  page.drawText(safe(eventTitle), { x: 132, y: height - 52, size: 17, font: bold, color: rgb(1, 1, 1) });
-  page.drawText(safe(organizer), { x: 132, y: height - 72, size: 10, font: regular, color: rgb(0.7, 0.78, 0.9) });
+  if (sb) page.drawImage(sb, { x: 114, y: height - 92, width: 74, height: 74 });
+  if (r10) {
+    const w = 132;
+    page.drawImage(r10, { x: width - w - 30, y: height - 70, width: w, height: (w * r10.height) / r10.width });
+  }
+  // Title sits between the left logos and the Region 10 mark; wrap it so it never overlaps.
+  const textX = 198;
+  const maxW = width - 30 - 132 - 14 - textX;
+  const titleLines = wrap(eventTitle, bold, 14, maxW).slice(0, 2);
+  const orgLines = wrap(organizer, regular, 8, maxW).slice(0, 2);
+  let ty = height - 34 - (titleLines.length === 1 ? 10 : 0);
+  for (const line of titleLines) {
+    page.drawText(line, { x: textX, y: ty, size: 14, font: bold, color: rgb(1, 1, 1) });
+    ty -= 17;
+  }
+  ty -= 2;
+  for (const line of orgLines) {
+    page.drawText(line, { x: textX, y: ty, size: 8, font: regular, color: rgb(0.7, 0.78, 0.9) });
+    ty -= 10;
+  }
 }
 
 function kv(page: PDFPage, rows: [string, string][], startY: number, bold: PDFFont, regular: PDFFont) {
@@ -166,12 +185,12 @@ export async function certificatePdf(input: {
   page.drawRectangle({ x: 18, y: height - 30, width: width - 36, height: 12, color: NAVY });
   page.drawRectangle({ x: 18, y: 18, width: width - 36, height: 6, color: BLUE });
 
-  const sb = await loadLogo(doc, "ieee-sb.png");
   const su = await loadLogo(doc, "su-logo.png");
-  const r10 = await loadLogo(doc, "ieee-r10.png");
-  if (sb) page.drawImage(sb, { x: 60, y: height - 140, width: 86, height: 86 });
-  if (su) page.drawImage(su, { x: width / 2 - 45, y: height - 140, width: 90, height: (90 * su.height) / su.width });
-  if (r10) page.drawImage(r10, { x: width - 190, y: height - 115, width: 130, height: (130 * r10.height) / r10.width });
+  const sb = await loadLogo(doc, "ieee-sb.png");
+  const r10 = await loadLogo(doc, "ieee-r10-sac.png");
+  if (su) page.drawImage(su, { x: 60, y: height - 142, width: 92, height: (92 * su.height) / su.width });
+  if (sb) page.drawImage(sb, { x: width / 2 - 43, y: height - 138, width: 86, height: 86 });
+  if (r10) page.drawImage(r10, { x: width - 230, y: height - 112, width: 170, height: (170 * r10.height) / r10.width });
 
   centered(page, input.typeLabel.toUpperCase(), height - 185, bold, 26, NAVY);
   centered(page, `${input.eventTitle} ${new Date(input.issueDate).getFullYear()}`, height - 210, regular, 13, BLUE);
