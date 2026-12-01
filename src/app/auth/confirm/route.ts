@@ -13,7 +13,8 @@ function unwrapNext(raw: string | null, origin: string): string | null {
   if (raw.startsWith("/")) return raw;
   try {
     const url = new URL(raw);
-    const site = process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL).origin : origin;
+    const configuredSite = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const site = configuredSite ? new URL(configuredSite).origin : origin;
     if (url.origin !== origin && url.origin !== site) return null;
     if (url.pathname === "/auth/confirm") return url.searchParams.get("next");
     return url.pathname + url.search;
