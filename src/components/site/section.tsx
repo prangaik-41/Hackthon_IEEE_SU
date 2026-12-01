@@ -26,7 +26,7 @@ export function SectionHeading({ eyebrow, title, description, dark = false, cent
 
 export function PageHero({ eyebrow, title, description, children, image }: { eyebrow: string; title: string; description?: React.ReactNode; children?: React.ReactNode; image?: string }) {
   return (
-    <section className="relative isolate overflow-hidden bg-navy-950 pt-40 pb-16 text-white sm:pb-20">
+    <section className="relative isolate overflow-hidden bg-navy-950 pt-48 pb-16 text-white sm:pb-20">
       {image ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={image} alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover opacity-25" />

@@ -40,7 +40,7 @@ export function HeroSection({ settings, registration, events, rounds }: { settin
   const showCountdown = settings.event_date && new Date(settings.event_date).getTime() > Date.now();
   const backdrop = events.flatMap((e) => (e.cover_image ? [{ src: e.cover_image, alt: e.title }] : [])).slice(0, 6);
   return (
-    <section className="relative isolate overflow-hidden bg-navy-950 pt-32 text-white sm:pt-36 lg:flex lg:min-h-[100svh] lg:items-center lg:pt-28 lg:pb-10">
+    <section className="relative isolate overflow-hidden bg-navy-950 pt-40 text-white sm:pt-44 lg:flex lg:min-h-[100svh] lg:items-center lg:pt-36 lg:pb-8">
       <HeroBackdrop images={backdrop} />
       <div className="relative mx-auto w-full max-w-7xl 2xl:max-w-[87.5rem] px-4 pb-10 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(320px,380px)] lg:items-center lg:gap-10 lg:px-8 lg:pb-0 xl:gap-14 2xl:max-w-[87.5rem]">
         <Reveal className="max-w-4xl">

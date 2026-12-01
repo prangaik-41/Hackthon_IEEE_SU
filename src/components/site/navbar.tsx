@@ -8,6 +8,7 @@ import { LogoCluster } from "./logos";
 import { LinkedInIcon, InstagramIcon } from "@/components/brand-icons";
 import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { AnnouncementTicker, type TickerItem } from "./announcement-ticker";
 
 const LINKS = [
   { href: "/about", label: "About" },
@@ -20,7 +21,7 @@ const LINKS = [
   { href: "/contact", label: "Contact" },
 ];
 
-export function Navbar({ dashboardHref, social }: { dashboardHref: string | null; social: { linkedin?: string; instagram?: string } }) {
+export function Navbar({ dashboardHref, social, ticker = [] }: { dashboardHref: string | null; social: { linkedin?: string; instagram?: string }; ticker?: TickerItem[] }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -107,6 +108,8 @@ export function Navbar({ dashboardHref, social }: { dashboardHref: string | null
           </div>
         ) : null}
       </div>
+      {/* Floating announcement line under the logo bar (hidden while the mobile menu is open) */}
+      {!open ? <AnnouncementTicker items={ticker} /> : null}
     </header>
   );
 }
