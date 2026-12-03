@@ -84,11 +84,19 @@ export async function reviewDocumentAction(_: ActionResult | null, f: FormData) 
   }, labels[action] ?? "Reviewed.", ["/admin"]);
 }
 
+// ---------- Registration fee payments ----------
+export async function reviewPaymentAction(_: ActionResult | null, f: FormData) {
+  const action = str(f, "action");
+  return rpc(STAFF, "review_team_payment", {
+    p_payment_id: str(f, "payment_id"), p_action: action, p_note: str(f, "note") || null,
+  }, action === "verify" ? "Payment verified." : "Payment rejected — the team has been notified.", ["/admin"]);
+}
+
 // ---------- Settings ----------
-const TEXT_SETTINGS = ["event_title", "event_subtitle", "tagline", "event_description", "organizer", "affiliation", "about_text", "eligibility_text", "rules_text", "prizes_text", "venue", "contact_email", "contact_phone", "contact_address", "signatory_name", "signatory_title", "team_id_prefix", "submission_id_prefix", "certificate_id_prefix"];
+const TEXT_SETTINGS = ["upi_id", "upi_payee_name", "payment_instructions", "event_title", "event_subtitle", "tagline", "event_description", "organizer", "affiliation", "about_text", "eligibility_text", "rules_text", "prizes_text", "venue", "contact_email", "contact_phone", "contact_address", "signatory_name", "signatory_title", "team_id_prefix", "submission_id_prefix", "certificate_id_prefix"];
 const DATE_SETTINGS = ["event_date", "event_end_date", "registration_opens_at", "registration_closes_at", "member_change_deadline", "verification_deadline", "project_submission_deadline"];
-const BOOL_SETTINGS = ["registration_open", "require_institutional_verification", "leader_only_project_submission", "require_team_approval_for_project", "allow_resubmission", "jury_can_view_team_details", "jury_can_view_other_scores"];
-const INT_SETTINGS = ["edition_year", "invitation_expiry_days", "max_id_document_mb", "max_project_file_mb", "current_stage", "min_team_size", "team_size"];
+const BOOL_SETTINGS = ["payment_required", "registration_open", "require_institutional_verification", "leader_only_project_submission", "require_team_approval_for_project", "allow_resubmission", "jury_can_view_team_details", "jury_can_view_other_scores"];
+const INT_SETTINGS = ["edition_year", "invitation_expiry_days", "max_id_document_mb", "max_project_file_mb", "current_stage", "min_team_size", "team_size", "fee_ieee_member", "fee_non_member"];
 
 export async function updateSettingsAction(_: ActionResult | null, f: FormData): Promise<ActionResult> {
   try {
@@ -102,6 +110,12 @@ export async function updateSettingsAction(_: ActionResult | null, f: FormData):
     for (const k of DATE_SETTINGS) if (f.has(k)) patch[k] = fromLocalInput(f.get(k));
     if (f.has("_bools")) for (const k of BOOL_SETTINGS) patch[k] = bool(f, k);
     for (const k of INT_SETTINGS) if (f.has(k)) patch[k] = Number(str(f, k));
+    if (f.has("upi_id") && patch.upi_id && !/^[A-Za-z0-9._-]{2,255}@[A-Za-z][A-Za-z0-9.-]{1,63}$/.test(String(patch.upi_id))) {
+      return { ok: false, error: "Enter a valid UPI ID, e.g. name@oksbi." };
+    }
+    for (const k of ["fee_ieee_member", "fee_non_member"]) {
+      if (f.has(k) && (!Number.isInteger(patch[k]) || Number(patch[k]) < 0 || Number(patch[k]) > 100000)) return { ok: false, error: "Fees must be whole rupee amounts." };
+    }
     if (f.has("min_team_size") || f.has("team_size")) {
       const minSize = Number(patch.min_team_size ?? 2);
       const maxSize = Number(patch.team_size ?? 4);

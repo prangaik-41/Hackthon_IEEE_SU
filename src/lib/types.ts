@@ -59,6 +59,13 @@ export interface EventSettings {
   signatory_name: string | null;
   signatory_title: string | null;
   current_stage: number;
+  /** Registration fee (one payment per team, by UPI). */
+  payment_required: boolean;
+  fee_ieee_member: number;
+  fee_non_member: number;
+  upi_id: string | null;
+  upi_payee_name: string | null;
+  payment_instructions: string | null;
   student_contacts: StudentContact[];
   updated_at: string;
 }
@@ -201,6 +208,28 @@ export interface ProjectFile {
   created_at: string;
 }
 
+export type PaymentStatus = "pending" | "verified" | "rejected";
+export type PaymentCategory = "ieee_member" | "non_member";
+
+export interface TeamPayment {
+  id: string;
+  team_id: string;
+  category: PaymentCategory;
+  ieee_membership_no: string | null;
+  amount: number;
+  utr: string;
+  payer_name: string;
+  proof_path: string;
+  proof_file_name: string | null;
+  proof_mime: string | null;
+  status: PaymentStatus;
+  submitted_by: string | null;
+  submitted_at: string;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  review_note: string | null;
+}
+
 export interface Eligibility {
   members: number;
   leaders: number;
@@ -210,6 +239,8 @@ export interface Eligibility {
   institutional_required: boolean;
   min_team_size?: number;
   max_team_size?: number;
+  payment_required?: boolean;
+  payment_status?: PaymentStatus | "not_paid";
   eligible: boolean;
   issues: string[];
 }

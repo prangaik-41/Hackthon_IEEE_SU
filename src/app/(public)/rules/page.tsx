@@ -15,6 +15,9 @@ export default async function RulesPage() {
       ? "Institutional identity verification (student ID or approved proof) is mandatory and reviewed manually."
       : "Institutional identity verification is tracked separately from email verification.",
     "A participant cannot belong to multiple teams, and an enrollment / PRN number can be registered only once.",
+    ...(s.payment_required
+      ? [`Each team pays one registration fee by UPI: ₹${s.fee_ieee_member} if the Team Leader is an IEEE student member (valid IEEE membership number required), otherwise ₹${s.fee_non_member}. The payment must be verified before the team registration can be submitted.`]
+      : []),
     "A project must be associated with one valid registered team.",
     s.leader_only_project_submission ? "Only the Team Leader can submit the final project." : "Verified team members may submit the project.",
     "Member changes are restricted after the deadline unless the organizers authorize them. All changes are audited.",

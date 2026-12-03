@@ -8,6 +8,7 @@ const ADMIN_NAV: NavItem[] = [
   { href: "/admin/analytics", label: "Analytics", icon: "BarChart3" },
   { href: "/admin/teams", label: "Teams", icon: "Users", group: "Registration" },
   { href: "/admin/verification", label: "Verification", icon: "ShieldCheck", group: "Registration" },
+  { href: "/admin/payments", label: "Payments", icon: "IndianRupee", group: "Registration" },
   { href: "/admin/projects", label: "Projects", icon: "FolderKanban", group: "Competition" },
   { href: "/admin/jury", label: "Jury & Assignments", icon: "Gavel", group: "Competition" },
   { href: "/admin/results", label: "Rankings & Results", icon: "Trophy", group: "Competition" },
@@ -26,6 +27,7 @@ const ADMIN_NAV: NavItem[] = [
 
 const OFFICER_NAV: NavItem[] = [
   { href: "/admin/verification", label: "Verification Queue", icon: "ShieldCheck" },
+  { href: "/admin/payments", label: "Payments", icon: "IndianRupee" },
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

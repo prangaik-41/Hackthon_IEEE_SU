@@ -49,6 +49,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         ? { ...base, mobile: p?.mobile, college: p?.college, department: p?.department, academic_year: p?.academic_year, enrollment_no: p?.enrollment_no, linkedin: p?.linkedin_url, joined_at: m.joined_at }
         : { ...base, email_status: v?.email_status, email_verified_at: v?.email_verified_at, institution_status: v?.institution_status, institution_submitted_at: v?.institution_submitted_at, reviewed_by: v?.institution_reviewed_by, reviewed_at: v?.institution_reviewed_at, review_reason: v?.institution_review_reason };
     });
+  } else if (kind === "payments") {
+    const { data } = await supabase.from("team_payments").select("category, ieee_membership_no, amount, utr, payer_name, status, submitted_at, reviewed_at, review_note, team:teams(team_code, name)").order("submitted_at");
+    rows = (data ?? []).map((p) => {
+      const { team, ...rest } = p as unknown as Record<string, unknown> & { team: { team_code: string; name: string } | null };
+      return { team_code: team?.team_code, team_name: team?.name, ...rest };
+    });
   } else if (kind === "projects") {
     const { data } = await supabase.from("projects").select("submission_code, title, status, development_stage, technologies, current_version, first_submitted_at, last_submitted_at, is_public, video_url, github_url, team:teams(team_code, name), category:competition_categories(title)").order("submission_code");
     rows = (data ?? []).map((p) => {

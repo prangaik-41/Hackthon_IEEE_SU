@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import {
   Bell, LayoutDashboard, Users, ShieldCheck, ClipboardList, Upload, CalendarDays, Megaphone, Trophy, Award, UserCircle,
   LifeBuoy, Menu, X, LogOut, BarChart3, Settings, FolderKanban, Scale, FileDown, ScrollText, Mail, UserCog, Layers,
-  ListOrdered, Home, Gavel, Images, type LucideIcon,
+  ListOrdered, Home, Gavel, Images, IndianRupee, type LucideIcon,
 } from "lucide-react";
 import { BrandMark } from "@/components/site/logos";
 import { cn, initials } from "@/lib/utils";
@@ -14,6 +14,7 @@ import { cn, initials } from "@/lib/utils";
 const ICONS: Record<string, LucideIcon> = {
   LayoutDashboard, Users, ShieldCheck, ClipboardList, Upload, CalendarDays, Megaphone, Trophy, Award, UserCircle, LifeBuoy,
   Bell, BarChart3, Settings, FolderKanban, Scale, FileDown, ScrollText, Mail, UserCog, Layers, ListOrdered, Home, Gavel, Images,
+  IndianRupee,
 };
 
 export type NavItem = { href: string; label: string; icon: string; exact?: boolean; group?: string };

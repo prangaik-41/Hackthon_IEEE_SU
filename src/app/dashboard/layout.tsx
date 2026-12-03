@@ -8,6 +8,7 @@ const NAV: NavItem[] = [
   { href: "/dashboard", label: "Overview", icon: "LayoutDashboard", exact: true },
   { href: "/dashboard/team", label: "My Team", icon: "Users", group: "Team" },
   { href: "/dashboard/verification", label: "Team Verification", icon: "ShieldCheck", group: "Team" },
+  { href: "/dashboard/payment", label: "Registration Fee", icon: "IndianRupee", group: "Team" },
   { href: "/dashboard/project", label: "Project Registration", icon: "ClipboardList", group: "Project", exact: true },
   { href: "/dashboard/project/submission", label: "Project Submission", icon: "Upload", group: "Project" },
   { href: "/dashboard/timeline", label: "Competition Timeline", icon: "CalendarDays", group: "Competition" },

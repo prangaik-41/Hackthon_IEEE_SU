@@ -63,6 +63,19 @@ export default async function SettingsPage() {
           </CardBody>
         </Card>
         <Card>
+          <CardHeader title="Registration fee (per team, UPI)" description="The Team Leader pays once per team. Payments are verified manually on the Payments page before the team registration can be submitted." />
+          <CardBody className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <Checkbox id="payment_required" name="payment_required" defaultChecked={s.payment_required} label="A verified registration fee payment is required before team registration can be submitted" />
+            </div>
+            <Field label="Fee — IEEE student member Team Leader (₹)" htmlFor="fee_ieee_member" required><Input id="fee_ieee_member" name="fee_ieee_member" type="number" min={0} max={100000} defaultValue={s.fee_ieee_member} /></Field>
+            <Field label="Fee — non-IEEE member Team Leader (₹)" htmlFor="fee_non_member" required><Input id="fee_non_member" name="fee_non_member" type="number" min={0} max={100000} defaultValue={s.fee_non_member} /></Field>
+            <Field label="UPI ID" htmlFor="upi_id" required hint="Payments are made to this UPI ID."><Input id="upi_id" name="upi_id" defaultValue={s.upi_id ?? ""} /></Field>
+            <Field label="Payee name shown in UPI apps" htmlFor="upi_payee_name"><Input id="upi_payee_name" name="upi_payee_name" defaultValue={s.upi_payee_name ?? ""} /></Field>
+            <Field label="Extra payment instructions (optional)" htmlFor="payment_instructions" className="sm:col-span-2"><Textarea id="payment_instructions" name="payment_instructions" rows={2} defaultValue={s.payment_instructions ?? ""} /></Field>
+          </CardBody>
+        </Card>
+        <Card>
           <CardHeader title="Rules & eligibility" />
           <CardBody className="grid gap-4">
             <Checkbox id="require_institutional_verification" name="require_institutional_verification" defaultChecked={s.require_institutional_verification} label="Institutional identity verification is mandatory for every member" />

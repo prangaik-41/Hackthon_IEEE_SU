@@ -14,6 +14,7 @@ import { getCategories, getMyTeamContext, getSettings } from "@/lib/data";
 import { ACADEMIC_YEARS, TEAM_STATUS } from "@/lib/constants";
 import { siteUrl } from "@/lib/env";
 import { formatDateTime } from "@/lib/utils";
+import { PAYMENT_STATUS } from "@/lib/payment";
 import {
   cancelInvitationAction, inviteMemberAction, leaveTeamAction, removeMemberAction, resendInvitationAction,
   submitRegistrationAction, updateTeamAction,
@@ -146,6 +147,7 @@ export default async function TeamPage() {
                   [eligibility.pending_invitations === 0, eligibility.pending_invitations ? `No pending invitations (${eligibility.pending_invitations} awaiting response)` : "No pending invitations"],
                   [eligibility.emails_verified === eligibility.members, `All member emails verified (${eligibility.emails_verified}/${eligibility.members})`],
                   ...(eligibility.institutional_required ? [[eligibility.institutions_approved === eligibility.members, `All institutional identities approved (${eligibility.institutions_approved}/${eligibility.members})`] as [boolean, string]] : []),
+                  ...(eligibility.payment_required ? [[eligibility.payment_status === "verified", `Registration fee verified (${PAYMENT_STATUS[eligibility.payment_status ?? "not_paid"].label})`] as [boolean, string]] : []),
                 ].map(([ok, label]) => (
                   <li key={String(label)} className="flex items-center gap-2">
                     {ok ? <CheckCircle2 className="size-5 text-emerald-500" /> : <XCircle className="size-5 text-slate-300" />}

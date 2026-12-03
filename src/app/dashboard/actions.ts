@@ -339,6 +339,60 @@ export async function finalizeVerificationUploadAction(input: UploadMeta & { pat
 }
 
 // ---------------------------------------------------------------------------
+// Registration fee (one UPI payment per team, verified by the organizers)
+// ---------------------------------------------------------------------------
+const PAYMENT_MIME = ["image/jpeg", "image/png", "image/webp", "application/pdf"];
+const PAYMENT_MAX_MB = 5;
+
+export async function createPaymentUploadAction(meta: UploadMeta & { teamId: string }): Promise<ActionResult<UploadTicket>> {
+  try {
+    const { user, supabase } = await authed();
+    if (!/^[0-9a-f-]{36}$/.test(meta.teamId)) return { ok: false, error: "Invalid team." };
+    if (!PAYMENT_MIME.includes(meta.mime)) return { ok: false, error: "Upload the payment screenshot as JPG, PNG, WebP or PDF." };
+    if (meta.size <= 0 || meta.size > PAYMENT_MAX_MB * 1024 * 1024) return { ok: false, error: `The file must be smaller than ${PAYMENT_MAX_MB} MB.` };
+    if (!(await rateLimit("upload-payment", 10, 3600, user.id))) return { ok: false, error: "Too many uploads. Please try again later." };
+    const path = `${meta.teamId}/${randomUUID()}.${MIME_EXT[meta.mime] ?? "bin"}`;
+    const { data, error } = await supabase.storage.from("payment-proofs").createSignedUploadUrl(path);
+    if (error || !data) return { ok: false, error: "Only the Team Leader can upload the payment proof." };
+    return { ok: true, data: { bucket: "payment-proofs", path, token: data.token } };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function finalizePaymentUploadAction(
+  input: UploadMeta & { path: string; teamId: string; category: string; membershipNo: string; utr: string; payerName: string },
+): Promise<ActionResult> {
+  try {
+    const { supabase } = await authed();
+    if (!input.path.startsWith(`${input.teamId}/`)) return { ok: false, error: "Invalid upload." };
+    if (!(await validateStoredObject("payment-proofs", input.path, input.mime))) {
+      await discard("payment-proofs", input.path);
+      return { ok: false, error: "The file content does not match its type. Upload a genuine screenshot (JPG, PNG, WebP) or PDF." };
+    }
+    const { error } = await supabase.rpc("submit_team_payment", {
+      p_team_id: input.teamId,
+      p_category: input.category,
+      p_membership_no: input.membershipNo,
+      p_utr: input.utr,
+      p_payer_name: input.payerName,
+      p_proof_path: input.path,
+      p_proof_file_name: sanitizeFileName(input.fileName),
+      p_proof_mime: input.mime,
+    });
+    if (error) {
+      await discard("payment-proofs", input.path);
+      return { ok: false, error: friendlyError(error) };
+    }
+    await flushOutboxSoon();
+    revalidatePath("/dashboard", "layout");
+    return { ok: true, message: "Payment submitted. The organizers will verify it shortly." };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Project
 // ---------------------------------------------------------------------------
 const PROJECT_FIELDS = [

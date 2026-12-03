@@ -124,7 +124,7 @@ async function main() {
   await asUser(superAdmin, "select public.admin_set_user_role($1, 'verification_officer')", [officer]);
   await asUser(superAdmin, "select public.admin_set_user_role($1, 'jury')", [jury1]);
   await asUser(superAdmin, "select public.admin_set_user_role($1, 'jury')", [jury2]);
-  await asUser(superAdmin, "update public.event_settings set registration_open = true, registration_opens_at = null, registration_closes_at = null, member_change_deadline = null, verification_deadline = null, project_submission_deadline = null where id = 1");
+  await asUser(superAdmin, "update public.event_settings set registration_open = true, registration_opens_at = null, registration_closes_at = null, member_change_deadline = null, verification_deadline = null, project_submission_deadline = null, payment_required = false where id = 1");
   const cat = await asUser(superAdmin,
     "insert into public.competition_categories (slug, title, description) values ('smart-systems', 'Smart Systems', 'IoT and embedded') returning id");
   const categoryId = cat.rows[0].id;
@@ -461,6 +461,79 @@ async function main() {
     slot4.payload.token_hash = t4.hash;
     await expectError(asUser(leader4, "select public.create_invitation($1, 4, $2, $3)", [r4.rows[0].r.team_id, slot4.payload, t4.hash]), /at most 3 student innovators/);
     await asUser(superAdmin, "update public.event_settings set team_size = 4, min_team_size = 2 where id = 1");
+  });
+
+  await test("Registration fee — one UPI payment per team (₹349 IEEE / ₹399 non-IEEE), verified before registration", async () => {
+    await asUser(superAdmin, "update public.event_settings set registration_open = true, registration_opens_at = null, registration_closes_at = null, member_change_deadline = null, payment_required = true where id = 1");
+    const payLeader = await createUser("payleader@student.edu", "Kavya Payer");
+    const payMember = await createUser("paymember@student.edu", "Lokesh Member");
+    const r = await asUser(payLeader, "select public.create_team($1, $2, $3) as r", [
+      { name: "Fee Team", category_id: categoryId, college: "SU", department: "Mechanical", academic_year: "Third Year" },
+      profile("Kavya Payer", "PRN060"), [invite(2, "Lokesh Member", "paymember@student.edu", "PRN061").payload]]);
+    const feeTeam = r.rows[0].r.team_id;
+    const invId = (await admin("select id from public.team_invitations where team_id = $1", [feeTeam])).rows[0].id;
+    await asUser(payMember, "select public.accept_invitation($1, $2, true)", [invId, profile("Lokesh Member", "PRN061")]);
+    for (const u of [payLeader, payMember]) await review(officer, (await uploadIdDoc(u)).docId, "approve");
+    const status = await admin("select status from public.teams where id = $1", [feeTeam]);
+    assert(status.rows[0].status === "fully_verified", `status ${status.rows[0].status}`);
+    // Registration is blocked until the fee is verified
+    const blocked = await expectError(asUser(payLeader, "select public.submit_team_registration($1)", [feeTeam]), /not yet eligible/);
+    assert(/registration fee has not been paid/.test(blocked), blocked);
+
+    const proof = () => `${feeTeam}/${crypto.randomUUID()}.png`;
+    const submit = (uid, category, no, utr, path = proof()) =>
+      asUser(uid, "select public.submit_team_payment($1, $2, $3, $4, 'Kavya Payer', $5, 'upi.png', 'image/png') as p", [feeTeam, category, no, utr, path]);
+    await expectError(submit(payMember, "non_member", null, "123456789012"), /Only the Team Leader/);
+    await expectError(submit(payLeader, "ieee_member", null, "123456789012"), /IEEE membership number/);
+    await expectError(submit(payLeader, "non_member", null, "12-34"), /transaction ID/);
+    await expectError(submit(payLeader, "non_member", null, "123456789012", `${team2Id}/${crypto.randomUUID()}.png`), /screenshot/);
+
+    // Amount is decided by the server: ₹349 for an IEEE student member Team Leader
+    const first = await submit(payLeader, "ieee_member", "9876 5432", "ab12 3456 7890");
+    assert(first.rows[0].p.amount === 349, JSON.stringify(first.rows[0].p));
+    const row = await admin("select amount, utr, ieee_membership_no, status from public.team_payments where team_id = $1", [feeTeam]);
+    assert(row.rows[0].utr === "AB1234567890" && row.rows[0].ieee_membership_no === "98765432" && row.rows[0].status === "pending", JSON.stringify(row.rows[0]));
+    const pendingMsg = await expectError(asUser(payLeader, "select public.submit_team_registration($1)", [feeTeam]), /not yet eligible/);
+    assert(/awaiting verification/.test(pendingMsg), pendingMsg);
+
+    // The same UTR cannot be reused by another team
+    const otherLeader = await createUser("otherpay@student.edu", "Meera Other");
+    const other = await asUser(otherLeader, "select public.create_team($1, $2, '[]') as r", [
+      { name: "Other Fee Team", category_id: categoryId, college: "SU", department: "Civil", academic_year: "Second Year" }, profile("Meera Other", "PRN062")]);
+    const otherTeam = other.rows[0].r.team_id;
+    await expectError(asUser(otherLeader, "select public.submit_team_payment($1, 'non_member', null, 'AB1234567890', 'Meera', $2, 'x.png', 'image/png')", [otherTeam, `${otherTeam}/${crypto.randomUUID()}.png`]), /already been submitted by another team/);
+
+    // Visibility: team members and staff only
+    const seenByMember = await asUser(payMember, "select count(*)::int n from public.team_payments where team_id = $1", [feeTeam]);
+    const seenByStranger = await asUser(stranger, "select count(*)::int n from public.team_payments where team_id = $1", [feeTeam]);
+    const seenByOfficer = await asUser(officer, "select count(*)::int n from public.team_payments where team_id = $1", [feeTeam]);
+    assert(seenByMember.rows[0].n === 1 && seenByStranger.rows[0].n === 0 && seenByOfficer.rows[0].n === 1, "payment visibility");
+    await expectError(asUser(payLeader, "update public.team_payments set status = 'verified' where team_id = $1", [feeTeam]).then((res) => {
+      if (res.affectedRows) throw new Error("direct update allowed");
+      throw new Error("permission denied (no rows)");
+    }), /permission denied|row-level security/);
+
+    // Review: participants cannot verify; rejection needs a reason; leader can resubmit
+    const paymentId = (await admin("select id from public.team_payments where team_id = $1", [feeTeam])).rows[0].id;
+    await expectError(asUser(payLeader, "select public.review_team_payment($1, 'verify', null)", [paymentId]), /Only verification officers/);
+    await expectError(asUser(officer, "select public.review_team_payment($1, 'reject', null)", [paymentId]), /reason/);
+    await asUser(officer, "select public.review_team_payment($1, 'reject', 'UTR not found in the statement')", [paymentId]);
+    const rejectedMsg = await expectError(asUser(payLeader, "select public.submit_team_registration($1)", [feeTeam]), /not yet eligible/);
+    assert(/was rejected/.test(rejectedMsg), rejectedMsg);
+    const second = await submit(payLeader, "non_member", null, "AB1234567890");
+    assert(second.rows[0].p.amount === 399, JSON.stringify(second.rows[0].p));
+    await asUser(officer, "select public.review_team_payment($1, 'verify', null)", [paymentId]);
+    await expectError(submit(payLeader, "non_member", null, "999999999999"), /already verified/);
+    const notes = await admin("select count(*)::int n from public.notifications where kind = 'payment' and user_id = $1", [payMember]);
+    assert(notes.rows[0].n >= 3, `payment notifications ${notes.rows[0].n}`);
+    const audit = await admin("select count(*)::int n from public.audit_logs where team_id = $1 and action like 'payment.%'", [feeTeam]);
+    assert(audit.rows[0].n === 4, `payment audit ${audit.rows[0].n}`);
+
+    // Verified payment + verified members -> registration can be submitted
+    await asUser(payLeader, "select public.submit_team_registration($1)", [feeTeam]);
+    const done = await admin("select status from public.teams where id = $1", [feeTeam]);
+    assert(done.rows[0].status === "registration_submitted", `status ${done.rows[0].status}`);
+    await asUser(superAdmin, "update public.event_settings set payment_required = false where id = 1");
   });
 
   await test("IEEE INNOVATE 2K26 schedule: Round 1 Registration (5–18 Dec) → Round 2 (18–22 Dec) → Round 3 Grand Finale offline (27 Dec)", async () => {

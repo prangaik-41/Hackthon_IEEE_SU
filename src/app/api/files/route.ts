@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 
-const BUCKETS = new Set(["verification-documents", "project-files"]);
+const BUCKETS = new Set(["verification-documents", "project-files", "payment-proofs"]);
 
 /**
  * Redirects to a 5-minute signed URL. Storage RLS decides access, so a participant

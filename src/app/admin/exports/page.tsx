@@ -9,6 +9,7 @@ const EXPORTS = [
   ["teams", "Team list", "Team ID, name, category, institution, status, member count, dates"],
   ["participants", "Participant list", "Every team member with role, contact and academic details"],
   ["verification", "Verification status", "Email and institutional verification per participant, reviewer and dates"],
+  ["payments", "Registration fee payments", "Team, category, IEEE membership no., amount, UTR, payer, status, reviewer and dates"],
   ["projects", "Project submissions", "Submission IDs, titles, categories, status, versions and timestamps"],
   ["scores", "Jury scores", "Every evaluation with per-criterion scores and weighted totals"],
   ["results", "Results", "Ranks, awards and publication state"],

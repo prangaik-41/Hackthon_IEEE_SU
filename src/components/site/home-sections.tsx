@@ -117,6 +117,12 @@ export function HeroSection({ settings, registration, rounds, domainCount = 0 }:
             <Link href="/register-team" className={buttonClass("primary", "lg", "px-8")}>Register your team <ArrowRight className="size-5" /></Link>
             <Link href="/competition" className={buttonClass("outline", "lg", "px-8")}>Explore the competition</Link>
           </div>
+          {settings.payment_required ? (
+            <p className="mt-4 text-sm text-slate-600">
+              Registration fee per team: <strong className="text-ink">₹{settings.fee_ieee_member}</strong> for IEEE student members ·{" "}
+              <strong className="text-ink">₹{settings.fee_non_member}</strong> for non-IEEE members
+            </p>
+          ) : null}
           <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-[13px] font-medium text-slate-500">
             {["Sanjivani University", "IEEE Region 10", "IEEE Student Branch", "IEEE SDG Club"].map((name) => (
               <li key={name} className="inline-flex items-center gap-2"><span className="size-1.5 rounded-full bg-electric" aria-hidden />{name}</li>

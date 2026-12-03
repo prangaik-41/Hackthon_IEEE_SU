@@ -53,6 +53,12 @@ export const DEFAULT_SETTINGS: EventSettings = {
   signatory_name: null,
   signatory_title: null,
   current_stage: 0,
+  payment_required: true,
+  fee_ieee_member: 349,
+  fee_non_member: 399,
+  upi_id: "pranav.ctrl@oksbi",
+  upi_payee_name: "IEEE INNOVATE 2K26",
+  payment_instructions: null,
   student_contacts: [
     {
       name: "Sakshi Rothe",

@@ -31,6 +31,22 @@ export default async function CompetitionPage() {
             </ul>
           </div>
           <div className="space-y-6">
+            {settings.payment_required ? (
+              <div className="rounded-2xl border border-electric/25 bg-white p-6 shadow-sm">
+                <h3 className="text-lg font-semibold">Registration fee (one payment per team)</h3>
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl bg-light p-4">
+                    <p className="text-sm text-muted">Team Leader is an IEEE student member</p>
+                    <p className="font-display text-3xl font-extrabold text-ink">₹{settings.fee_ieee_member}</p>
+                  </div>
+                  <div className="rounded-xl bg-light p-4">
+                    <p className="text-sm text-muted">Team Leader is not an IEEE member</p>
+                    <p className="font-display text-3xl font-extrabold text-ink">₹{settings.fee_non_member}</p>
+                  </div>
+                </div>
+                <p className="mt-3 text-xs text-muted">Paid by the Team Leader via UPI from the dashboard (IEEE membership number required for the member fee). The team registration can be submitted after the organizers verify the payment.</p>
+              </div>
+            ) : null}
             <div className="rounded-2xl border border-line bg-white p-6">
               <h3 className="text-lg font-semibold">Submission requirements</h3>
               <ul className="mt-3 space-y-2 text-sm text-muted">
