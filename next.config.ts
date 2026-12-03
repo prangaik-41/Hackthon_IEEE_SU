@@ -51,6 +51,7 @@ const nextConfig: NextConfig = {
   // PDF routes embed the official logos from /public/brand.
   outputFileTracingIncludes: {
     "/api/**": ["./public/brand/**"],
+    "/opengraph-image": ["./public/brand/**"],
   },
   images: {
     remotePatterns: supabaseHost ? [{ protocol: "https", hostname: supabaseHost }] : [],

@@ -536,10 +536,10 @@ async function main() {
     await asUser(superAdmin, "update public.event_settings set payment_required = false where id = 1");
   });
 
-  await test("IEEE INNOVATE 2K26 schedule: Round 1 Registration (5–18 Dec) → Round 2 (18–22 Dec) → Round 3 Grand Finale offline (27 Dec)", async () => {
+  await test("IEEE INNOVATE 2K26 schedule: Round 1 Registration (4–18 Dec, open now) → Round 2 (18–22 Dec) → Round 3 Grand Finale offline (27 Dec)", async () => {
     const r = await asUser("anon", "select round_no, mode, to_char(starts_at at time zone 'Asia/Kolkata', 'YYYY-MM-DD') s, to_char(ends_at at time zone 'Asia/Kolkata', 'YYYY-MM-DD') e from public.competition_rounds where is_active order by sort_order");
     assert(
-      r.rows.map((x) => `${x.round_no}:${x.mode}:${x.s}:${x.e}`).join(",") === "1:registration:2026-12-05:2026-12-18,2:submission:2026-12-18:2026-12-22,3:offline:2026-12-27:null",
+      r.rows.map((x) => `${x.round_no}:${x.mode}:${x.s}:${x.e}`).join(",") === "1:registration:2026-12-04:2026-12-18,2:submission:2026-12-18:2026-12-22,3:offline:2026-12-27:null",
       JSON.stringify(r.rows),
     );
     const finale = await asUser("anon", "select to_char(starts_at at time zone 'Asia/Kolkata', 'YYYY-MM-DD') d from public.timeline_events where key = 'final_exhibition'");

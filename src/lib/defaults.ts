@@ -24,7 +24,7 @@ export const DEFAULT_SETTINGS: EventSettings = {
   event_end_date: null,
   venue: "Sanjivani University, Kopargaon",
   registration_open: true,
-  registration_opens_at: "2026-12-05T00:00:00+05:30",
+  registration_opens_at: "2026-12-04T00:00:00+05:30",
   registration_closes_at: "2026-12-18T23:59:59+05:30",
   member_change_deadline: "2026-12-18T23:59:59+05:30",
   verification_deadline: "2026-12-18T23:59:59+05:30",
@@ -95,7 +95,7 @@ export const DEFAULT_SETTINGS: EventSettings = {
 };
 
 export const DEFAULT_ROUNDS: Round[] = [
-  { id: "r1", round_no: 1, mode: "registration", venue: "Online · this platform", name: "Round 1 — Registration", description: "Create your account, build your team of 2–4 innovators, complete individual verification and submit your team registration on this platform.", sort_order: 1, starts_at: "2026-12-05T00:00:00+05:30", ends_at: "2026-12-18T23:59:59+05:30", is_active: true },
+  { id: "r1", round_no: 1, mode: "registration", venue: "Online · this platform", name: "Round 1 — Registration", description: "Create your account, build your team of 2–4 innovators, complete individual verification and submit your team registration on this platform.", sort_order: 1, starts_at: "2026-12-04T00:00:00+05:30", ends_at: "2026-12-18T23:59:59+05:30", is_active: true },
   { id: "r2", round_no: 2, mode: "submission", venue: "Online submission", name: "Round 2 — Second Round", description: "Registered teams submit their project details and presentation (PPT / PDF) on the platform for jury evaluation and shortlisting for the Grand Finale.", sort_order: 2, starts_at: "2026-12-18T00:00:00+05:30", ends_at: "2026-12-22T23:59:59+05:30", is_active: true },
   { id: "r3", round_no: 3, mode: "offline", venue: "Sanjivani University, Kopargaon", name: "Round 3 — Grand Finale (Offline)", description: "Shortlisted teams demonstrate their prototypes and pitch live to the expert jury at Sanjivani University.", sort_order: 3, starts_at: "2026-12-27T00:00:00+05:30", ends_at: null, is_active: true },
 ];
@@ -109,7 +109,7 @@ const STEP_ROWS: [string, string, string][] = [
   ["Create Your Account", "Sign up with your institutional email address and verify it.", "UserPlus"],
   ["Build Your Team (2–4 Members)", "The Team Leader creates the team and invites one to three members.", "Users"],
   ["Complete Individual Verification", "Every innovator verifies their email and uploads institutional proof.", "ShieldCheck"],
-  ["Round 1 — Submit Team Registration", "Submit your verified team registration between 5 and 18 December 2026.", "BadgeCheck"],
+  ["Round 1 — Submit Team Registration", "Submit your verified team registration by 18 December 2026.", "BadgeCheck"],
   ["Register Your Project", "Describe the problem, your solution and the technology behind it.", "ClipboardList"],
   ["Round 2 — Second Round", "Submit project details and your presentation (PPT / PDF) between 18 and 22 December 2026.", "Presentation"],
   ["Shortlisting", "The jury evaluates submissions and shortlists teams for the Grand Finale.", "ListChecks"],
@@ -119,7 +119,7 @@ const STEP_ROWS: [string, string, string][] = [
 export const DEFAULT_STEPS: ProcessStep[] = STEP_ROWS.map(([title, description, icon], i) => ({ id: `s${i + 1}`, step_no: i + 1, title, description, icon, is_active: true }));
 
 const TIMELINE_ROWS: [string, string, string, string | null, string | null][] = [
-  ["registration_opening", "Round 1 — Registration Opens", "Create your account, build your team of 2–4 innovators and start individual verification.", "2026-12-05T00:00:00+05:30", null],
+  ["registration_opening", "Round 1 — Registration Opens", "Registration is open for everyone: create your account, build your team of 2–4 innovators and start individual verification.", "2026-12-04T00:00:00+05:30", null],
   ["registration_closing", "Round 1 — Registration Closes", "Last date to complete verification and submit your team registration.", "2026-12-18T23:59:59+05:30", null],
   ["verification_deadline", "Verification Deadline", "Every team member must complete email and institutional verification.", "2026-12-18T23:59:59+05:30", null],
   ["round2_start", "Round 2 — Second Round Begins", "Registered teams submit project details and their presentation (PPT / PDF).", "2026-12-18T00:00:00+05:30", "2026-12-22T23:59:59+05:30"],

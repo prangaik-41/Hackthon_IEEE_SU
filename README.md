@@ -18,6 +18,8 @@ shortlisting, public results, certificates with public verification, notificatio
 | Area | What is implemented |
 |---|---|
 | Theme | “Sanjivani × IEEE — Ignite Innovation”: Sanjivani navy, IEEE blue and the Sanjivani torch-flame orange, Sora + Inter, IEEE-diamond pattern; all three official logos together in the top-left |
+| Schedule (IEEE INNOVATE 2K26) | Round 1 Registration **4 – 18 Dec 2026** (open now) → Round 2 Second Round **18 – 22 Dec 2026** → Round 3 **Grand Finale (Offline) 27 Dec 2026** at Sanjivani University; the homepage track and countdown advance automatically by date |
+| Registration fee | One UPI payment per team — **₹349** if the Team Leader is an IEEE student member (membership no. required), **₹399** otherwise; QR / UPI link, UTR + screenshot upload, verified on *Admin → Payments*; required before team registration; all values editable in *Event settings* |
 | Competition format | Three rounds — **Round 1 Online → Round 2 PPT Submission → Round 3 Offline** — with a homepage progress line driven by *Admin → Event settings → Current competition stage* |
 | Previous events | Auto-sliding events carousel, sliding photo strip and `/events` page, seeded with 7 events and photos from the branch’s public LinkedIn page; editable in *Admin → Previous Events*; LinkedIn & Instagram linked site-wide |
 | Public site | Photo-backdrop hero with live countdown (once a date is set), about, highlights, dynamic categories (placeholder until announced), 9-step process, timeline, weighted evaluation criteria, FAQ, announcements, showcase with search, results, certificate & team verification, privacy & terms |
@@ -62,6 +64,7 @@ Lucide · Supabase (PostgreSQL, Auth, Storage, RLS) · Resend · Recharts · pdf
 | `npm run dev` / `build` / `start` | Develop / build / serve |
 | `npm run typecheck` | TypeScript check |
 | `npm run test:db` | Runs all migrations in embedded PostgreSQL (PGlite) and executes the DB acceptance tests |
+| `node tests/visual/link-check.mjs` | Crawls every public page and internal link (set `BASE_URL` to test the live site) |
 | `npm run test:responsive` | Mobile / tablet / desktop overflow checks + screenshots (needs a running server and Chrome) |
 | `npm run admin:init` | Create or promote the first Super Administrator |
 

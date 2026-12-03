@@ -17,9 +17,13 @@ export const metadata: Metadata = {
     "Official platform of IEEE INNOVATE 2K26 — Section-Level Project Exhibition & Innovation Pitch, organized by the IEEE Student Branch, Sanjivani University under IEEE Region 10.",
   openGraph: {
     title: "IEEE INNOVATE 2K26 — Section-Level Project Exhibition & Innovation Pitch",
-    description: "From Ideas to Engineering Impact.",
+    description: "Registrations open for everyone · Round 1 Registration 4–18 Dec · Round 2 18–22 Dec · Grand Finale (Offline) 27 Dec 2026 at Sanjivani University.",
     type: "website",
+    siteName: "IEEE INNOVATE 2K26",
+    locale: "en_IN",
   },
+  twitter: { card: "summary_large_image", title: "IEEE INNOVATE 2K26", description: "Section-Level Project Exhibition & Innovation Pitch — Sanjivani University. Registrations open." },
+  keywords: ["IEEE INNOVATE 2K26", "IEEE Student Branch Sanjivani University", "project exhibition", "innovation pitch", "IEEE Region 10", "Kopargaon"],
 };
 
 // Every page reads live, admin-configurable data and the user session.
