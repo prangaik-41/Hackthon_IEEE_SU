@@ -1,6 +1,6 @@
 import {
   AnnouncementsStrip, CategoriesSection, CriteriaSection, CtaSection, FaqSection, HeroSection, HighlightsSection,
-  IntroSection, PastEventsSection, ProcessSection, RoundsSection, StatsStrip, TimelineSection,
+  IntroSection, PastEventsSection, ProcessSection, RoundsSection, StatsStrip, TimelineSection, effectiveStage,
 } from "@/components/site/home-sections";
 import {
   getCategories, getCriteria, getFaqs, getPastEvents, getProcessSteps, getRounds, getSettings, getTimeline,
@@ -16,10 +16,10 @@ export default async function HomePage() {
   return (
     <>
       <HeroSection settings={settings} registration={registrationState(settings)} rounds={rounds} domainCount={categories.length} />
-      <StatsStrip domainCount={categories.length} roundCount={rounds.length} />
+      <StatsStrip domainCount={categories.length} roundCount={rounds.length} finaleDate={settings.event_date} />
       <AnnouncementsStrip announcements={announcements} />
       <IntroSection settings={settings} photo={aboutPhoto} />
-      <RoundsSection rounds={rounds} currentStage={settings.current_stage ?? 0} />
+      <RoundsSection rounds={rounds} currentStage={effectiveStage(settings, rounds)} />
       <CategoriesSection categories={categories} />
       <HighlightsSection settings={settings} />
       <PastEventsSection events={events} social={social} />

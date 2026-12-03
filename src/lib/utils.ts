@@ -24,6 +24,32 @@ export function formatDateTime(value: string | null | undefined): string {
   return formatDate(value, true);
 }
 
+function istClock(value: string): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(value));
+}
+
+/** Date for whole-day events (midnight IST), date + time otherwise — e.g. "18 Dec 2026, 11:59 pm". */
+export function formatWhen(value: string | null | undefined): string {
+  if (!value) return "To be announced";
+  return istClock(value) === "00:00" ? formatDate(value) : formatDateTime(value);
+}
+
+/** Compact IST date range: "5 – 18 Dec 2026", "30 Dec 2026 – 2 Jan 2027" or a single date. */
+export function formatRange(start: string | null | undefined, end?: string | null): string {
+  if (!start) return "To be announced";
+  if (!end) return formatDate(start);
+  const parts = (v: string) => {
+    const p = new Intl.DateTimeFormat("en-IN", { timeZone: TZ, day: "numeric", month: "short", year: "numeric" }).formatToParts(new Date(v));
+    const get = (t: string) => p.find((x) => x.type === t)?.value ?? "";
+    return { day: get("day"), month: get("month"), year: get("year") };
+  };
+  const a = parts(start);
+  const b = parts(end);
+  if (a.year === b.year && a.month === b.month) return a.day === b.day ? formatDate(start) : `${a.day} – ${b.day} ${b.month} ${b.year}`;
+  if (a.year === b.year) return `${a.day} ${a.month} – ${b.day} ${b.month} ${b.year}`;
+  return `${formatDate(start)} – ${formatDate(end)}`;
+}
+
 /** Converts an ISO timestamp to the value of an <input type="datetime-local"> in IST. */
 export function toLocalInput(value: string | null | undefined): string {
   if (!value) return "";

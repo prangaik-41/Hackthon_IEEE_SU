@@ -124,7 +124,7 @@ async function main() {
   await asUser(superAdmin, "select public.admin_set_user_role($1, 'verification_officer')", [officer]);
   await asUser(superAdmin, "select public.admin_set_user_role($1, 'jury')", [jury1]);
   await asUser(superAdmin, "select public.admin_set_user_role($1, 'jury')", [jury2]);
-  await asUser(superAdmin, "update public.event_settings set registration_open = true where id = 1");
+  await asUser(superAdmin, "update public.event_settings set registration_open = true, registration_opens_at = null, registration_closes_at = null, member_change_deadline = null, verification_deadline = null, project_submission_deadline = null where id = 1");
   const cat = await asUser(superAdmin,
     "insert into public.competition_categories (slug, title, description) values ('smart-systems', 'Smart Systems', 'IoT and embedded') returning id");
   const categoryId = cat.rows[0].id;
@@ -463,16 +463,23 @@ async function main() {
     await asUser(superAdmin, "update public.event_settings set team_size = 4, min_team_size = 2 where id = 1");
   });
 
-  await test("Three competition rounds (Online → PPT Submission → Offline) and public previous events", async () => {
-    const r = await asUser("anon", "select round_no, mode from public.competition_rounds where is_active order by sort_order");
-    assert(r.rows.map((x) => `${x.round_no}:${x.mode}`).join(",") === "1:online,2:submission,3:offline", JSON.stringify(r.rows));
+  await test("IEEE INNOVATE 2K26 schedule: Round 1 Registration (5–18 Dec) → Round 2 (18–22 Dec) → Round 3 Grand Finale offline (27 Dec)", async () => {
+    const r = await asUser("anon", "select round_no, mode, to_char(starts_at at time zone 'Asia/Kolkata', 'YYYY-MM-DD') s, to_char(ends_at at time zone 'Asia/Kolkata', 'YYYY-MM-DD') e from public.competition_rounds where is_active order by sort_order");
+    assert(
+      r.rows.map((x) => `${x.round_no}:${x.mode}:${x.s}:${x.e}`).join(",") === "1:registration:2026-12-05:2026-12-18,2:submission:2026-12-18:2026-12-22,3:offline:2026-12-27:null",
+      JSON.stringify(r.rows),
+    );
+    const finale = await asUser("anon", "select to_char(starts_at at time zone 'Asia/Kolkata', 'YYYY-MM-DD') d from public.timeline_events where key = 'final_exhibition'");
+    assert(finale.rows[0].d === "2026-12-27", JSON.stringify(finale.rows));
+    const faq = await asUser("anon", "select count(*)::int n from public.faqs where question = 'What are the competition rounds and dates?'");
+    assert(faq.rows[0].n === 1, "rounds FAQ");
     const ev = await asUser("anon", "select count(*)::int n from public.past_events");
     assert(ev.rows[0].n === 7, `events ${ev.rows[0].n}`);
     await expectError(asUser(m2, "insert into public.past_events (slug, title) values ('x-event', 'X')"), /row-level security|permission denied/);
     const contacts = await asUser("anon", "select jsonb_array_length(student_contacts) n, student_contacts->0->>'name' first from public.event_settings");
     assert(contacts.rows[0].n === 5 && contacts.rows[0].first === "Sakshi Rothe", JSON.stringify(contacts.rows[0]));
     const brand = await asUser("anon", "select event_title, event_subtitle from public.event_settings");
-    assert(brand.rows[0].event_title === "IEEE INNOVATE 2026" && brand.rows[0].event_subtitle.startsWith("Section-Level"), JSON.stringify(brand.rows[0]));
+    assert(brand.rows[0].event_title === "IEEE INNOVATE 2K26" && brand.rows[0].event_subtitle.startsWith("Section-Level"), JSON.stringify(brand.rows[0]));
     const domains = await asUser("anon", "select count(*)::int n from public.competition_categories where is_active and slug in ('agriculture-agritech','open-innovation','water-resource-management')");
     const allDomains = await asUser("anon", "select count(*)::int n from public.competition_categories where is_active and slug <> 'smart-systems'");
     assert(domains.rows[0].n === 3 && allDomains.rows[0].n === 12, `domains ${allDomains.rows[0].n}`);

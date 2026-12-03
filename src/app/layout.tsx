@@ -10,13 +10,13 @@ const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap"
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "IEEE INNOVATE 2026 | Section-Level Project Exhibition & Innovation Pitch | IEEE SB Sanjivani University",
-    template: "%s | IEEE INNOVATE 2026",
+    default: "IEEE INNOVATE 2K26 | Section-Level Project Exhibition & Innovation Pitch | IEEE SB Sanjivani University",
+    template: "%s | IEEE INNOVATE 2K26",
   },
   description:
-    "Official platform of IEEE INNOVATE 2026 — Section-Level Project Exhibition & Innovation Pitch, organized by the IEEE Student Branch, Sanjivani University under IEEE Region 10.",
+    "Official platform of IEEE INNOVATE 2K26 — Section-Level Project Exhibition & Innovation Pitch, organized by the IEEE Student Branch, Sanjivani University under IEEE Region 10.",
   openGraph: {
-    title: "IEEE INNOVATE 2026 — Section-Level Project Exhibition & Innovation Pitch",
+    title: "IEEE INNOVATE 2K26 — Section-Level Project Exhibition & Innovation Pitch",
     description: "From Ideas to Engineering Impact.",
     type: "website",
   },

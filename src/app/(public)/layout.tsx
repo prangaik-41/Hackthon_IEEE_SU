@@ -1,12 +1,12 @@
 import { Navbar } from "@/components/site/navbar";
 import { Footer } from "@/components/site/footer";
 import type { TickerItem } from "@/components/site/announcement-ticker";
-import { getSettings, getVisibleAnnouncements, registrationState } from "@/lib/data";
+import { getRounds, getSettings, getVisibleAnnouncements, registrationState } from "@/lib/data";
 import { getCurrentUser, homeForRole } from "@/lib/auth";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatRange } from "@/lib/utils";
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
-  const [settings, user, announcements] = await Promise.all([getSettings(), getCurrentUser(), getVisibleAnnouncements(6)]);
+  const [settings, user, announcements, rounds] = await Promise.all([getSettings(), getCurrentUser(), getVisibleAnnouncements(6), getRounds()]);
   const reg = registrationState(settings);
 
   // Registration status always leads the ticker and follows the admin's registration switch and dates.
@@ -31,7 +31,16 @@ export default async function PublicLayout({ children }: { children: React.React
   const items: TickerItem[] = [
     registrationItem,
     ...announcements.map((a) => ({ id: a.id, tone: "announcement" as const, text: a.title, href: `/announcements#${a.id}` })),
-    { id: "rounds", tone: "info", text: "Three rounds: Round 1 Online → Round 2 PPT Submission → Round 3 Offline at Sanjivani University", href: "/competition#rounds" },
+    {
+      id: "rounds",
+      tone: "info",
+      text: `${settings.event_title} timeline: ${rounds
+        .filter((r) => r.is_active)
+        .sort((a, b) => (a.round_no ?? a.sort_order) - (b.round_no ?? b.sort_order))
+        .map((r) => `${r.name.replace(/\s*[—-]\s*/, " · ")}${r.starts_at ? ` (${formatRange(r.starts_at, r.ends_at)})` : ""}`)
+        .join(" → ")}`,
+      href: "/competition#rounds",
+    },
   ];
 
   return (

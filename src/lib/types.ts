@@ -242,7 +242,7 @@ export interface Criterion {
 export interface Round {
   id: string;
   round_no: number | null;
-  mode: "online" | "submission" | "offline" | null;
+  mode: "registration" | "online" | "submission" | "offline" | null;
   venue: string | null;
   name: string;
   description: string | null;

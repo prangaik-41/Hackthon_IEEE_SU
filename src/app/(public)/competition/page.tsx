@@ -1,8 +1,8 @@
 import { PageHero, Section, SectionHeading } from "@/components/site/section";
-import { ProcessSection, CriteriaSection, CtaSection, RoundsSection } from "@/components/site/home-sections";
+import { ProcessSection, CriteriaSection, CtaSection, RoundsSection, effectiveStage } from "@/components/site/home-sections";
 import { getCriteria, getProcessSteps, getRounds, getSettings } from "@/lib/data";
 import { FILE_KINDS } from "@/lib/constants";
-import { formatDateTime } from "@/lib/utils";
+import { formatWhen } from "@/lib/utils";
 import { CheckCircle2 } from "lucide-react";
 
 export const metadata = { title: "Competition" };
@@ -43,12 +43,12 @@ export default async function CompetitionPage() {
                 <li className="flex justify-between gap-3"><span>Prototype demonstration video link</span><span>Optional</span></li>
                 <li className="flex justify-between gap-3"><span>GitHub repository</span><span>Optional</span></li>
               </ul>
-              <p className="mt-3 text-xs text-muted">Maximum file size: {settings.max_project_file_mb} MB per file. Project submission deadline: {formatDateTime(settings.project_submission_deadline)}.</p>
+              <p className="mt-3 text-xs text-muted">Maximum file size: {settings.max_project_file_mb} MB per file. Round 2 submission deadline: {formatWhen(settings.project_submission_deadline)}.</p>
             </div>
           </div>
         </div>
       </Section>
-      <RoundsSection rounds={rounds} currentStage={settings.current_stage ?? 0} />
+      <RoundsSection rounds={rounds} currentStage={effectiveStage(settings, rounds)} />
       <ProcessSection steps={steps} />
       <CriteriaSection criteria={criteria} />
       <CtaSection />

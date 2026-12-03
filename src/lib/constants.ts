@@ -89,4 +89,4 @@ export const STAFF_ROLES: AppRole[] = ["super_admin", "competition_admin", "veri
 export const ADMIN_ROLES: AppRole[] = ["super_admin", "competition_admin"];
 
 /** Homepage competition track: index = event_settings.current_stage. */
-export const STAGES = ["Registration", "Round 1 · Online", "Round 2 · PPT Submission", "Round 3 · Offline", "Results"];
+export const STAGES = ["Round 1 · Registration", "Round 2 · Second Round", "Round 3 · Grand Finale (Offline)", "Results"];

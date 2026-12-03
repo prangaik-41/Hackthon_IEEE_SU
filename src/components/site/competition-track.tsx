@@ -1,13 +1,13 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import { Check, ClipboardCheck, Globe2, Presentation, Building2, Trophy } from "lucide-react";
+import { Check, ClipboardCheck, Presentation, Building2, Trophy } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type TrackStage = { label: string; sub: string; date: string };
-const ICONS = [ClipboardCheck, Globe2, Presentation, Building2, Trophy];
+const ICONS = [ClipboardCheck, Presentation, Building2, Trophy];
 
-/** The competition progress line: Registration → Round 1 → Round 2 → Round 3 → Results. */
+/** The competition progress line: Round 1 Registration → Round 2 → Round 3 Grand Finale → Results. */
 export function CompetitionTrack({ stages, current, dark = true, vertical = false, className }: { stages: TrackStage[]; current: number; dark?: boolean; vertical?: boolean; className?: string }) {
   // "md:" layout classes only apply in horizontal mode; a vertical track keeps the stacked layout at every width.
   const h = (cls: string) => (vertical ? "" : cls);
@@ -21,7 +21,7 @@ export function CompetitionTrack({ stages, current, dark = true, vertical = fals
           Now: <span className={cn("font-semibold", dark ? "text-white" : "text-ink")}>{stages[current]?.label}</span>
         </p>
       </div>
-      <ol className={cn("relative grid", vertical ? "gap-4 [@media(max-height:820px)]:gap-3" : "gap-5 md:grid-cols-5 md:gap-2")} aria-label="Competition stages">
+      <ol className={cn("relative grid", vertical ? "gap-4 [@media(max-height:820px)]:gap-3" : "gap-5 md:grid-cols-4 md:gap-2")} aria-label="Competition stages">
         {/* horizontal line (desktop) */}
         <span className={cn("absolute top-6 right-[10%] left-[10%] hidden h-1 rounded-full", h("md:block"), dark ? "bg-white/12" : "bg-line")} aria-hidden>
           <motion.span
@@ -56,7 +56,7 @@ export function CompetitionTrack({ stages, current, dark = true, vertical = fals
                 <span className={cn("block font-display text-sm font-bold", live ? "text-flame" : dark ? "text-white" : "text-ink")}>{s.label}</span>
                 <span className={cn("block text-xs", dark ? "text-slate-300" : "text-muted")}>{s.sub}</span>
                 <span className={cn("mt-0.5 block text-[11px] font-semibold tracking-wide uppercase", dark ? "text-slate-400" : "text-muted")}>
-                  {done ? "Completed" : live ? "In progress" : s.date}
+                  {done ? "Completed" : s.date}
                 </span>
               </span>
             </li>

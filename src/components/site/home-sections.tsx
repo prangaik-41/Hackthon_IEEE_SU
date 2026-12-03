@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import {
-  ArrowRight, BadgeCheck, Building2, CalendarDays, ChevronDown, Crown, Flag, FlaskConical, Globe2, Layers, Lightbulb, MapPin, Megaphone,
+  ArrowRight, BadgeCheck, Building2, CalendarDays, ChevronDown, Crown, Flag, FlaskConical, Globe2, Layers, Lightbulb, Megaphone,
   Presentation, Rocket, Scale, ShieldCheck, Sparkles, Target, Users, Wrench,
 } from "lucide-react";
 import { Section, SectionHeading } from "./section";
@@ -14,7 +14,7 @@ import { PhotoMarquee } from "./photo-marquee";
 import { DynamicIcon } from "@/components/icon";
 import { LinkedInIcon, InstagramIcon } from "@/components/brand-icons";
 import { buttonClass } from "@/components/ui/button";
-import { formatDate, formatDateTime, cn } from "@/lib/utils";
+import { formatDate, formatRange, formatWhen, cn } from "@/lib/utils";
 import type { Announcement, Category, Criterion, EventSettings, Faq, PastEvent, ProcessStep, Round, TimelineEvent } from "@/lib/types";
 
 // ---------------------------------------------------------------------------
@@ -24,19 +24,39 @@ function shortDate(v: string | null | undefined) {
   return v ? formatDate(v) : "Dates TBA";
 }
 
+function rangeOrTba(start: string | null | undefined, end: string | null | undefined) {
+  return start ? formatRange(start, end) : end ? `Until ${formatDate(end)}` : "Dates TBA";
+}
+
+/** Round 1 Registration → Round 2 Second Round → Round 3 Grand Finale → Results. */
 export function buildTrack(settings: EventSettings, rounds: Round[]): TrackStage[] {
   const byNo = (n: number) => rounds.find((r) => r.round_no === n);
   const r1 = byNo(1), r2 = byNo(2), r3 = byNo(3);
   return [
-    { label: "Registration", sub: "Team & verification", date: settings.registration_closes_at ? `Closes ${formatDate(settings.registration_closes_at)}` : "Dates TBA" },
-    { label: "Round 1", sub: "Online round", date: shortDate(r1?.starts_at) },
-    { label: "Round 2", sub: "PPT submission", date: r2?.ends_at ? `Due ${formatDate(r2.ends_at)}` : settings.project_submission_deadline ? `Due ${formatDate(settings.project_submission_deadline)}` : "Dates TBA" },
-    { label: "Round 3", sub: "Offline · on campus", date: shortDate(r3?.starts_at ?? settings.event_date) },
-    { label: "Results", sub: "Winners announced", date: settings.results_published ? "Published" : "After Round 3" },
+    { label: "Round 1", sub: "Registration", date: rangeOrTba(r1?.starts_at ?? settings.registration_opens_at, r1?.ends_at ?? settings.registration_closes_at) },
+    { label: "Round 2", sub: "Second round", date: rangeOrTba(r2?.starts_at, r2?.ends_at ?? settings.project_submission_deadline) },
+    { label: "Round 3", sub: "Grand Finale · Offline", date: shortDate(r3?.starts_at ?? settings.event_date) },
+    { label: "Results", sub: "Winners announced", date: settings.results_published ? "Published" : "After the Grand Finale" },
   ];
 }
 
-/** Renders "IEEE INNOVATE 2026" with the middle word in the flame gradient. */
+/**
+ * Current stage for the trackers: 0 Round 1 · 1 Round 2 · 2 Round 3 · 3 Results.
+ * Advances automatically with the published dates; the admin setting can move it further.
+ */
+export function effectiveStage(settings: EventSettings, rounds: Round[]): number {
+  const now = Date.now();
+  const at = (v: string | null | undefined) => (v ? new Date(v).getTime() : Number.POSITIVE_INFINITY);
+  const r1 = rounds.find((r) => r.round_no === 1);
+  const r3 = rounds.find((r) => r.round_no === 3);
+  let byDate = 0;
+  if (now > at(r1?.ends_at ?? settings.registration_closes_at)) byDate = 1;
+  if (now >= at(r3?.starts_at ?? settings.event_date)) byDate = 2;
+  if (settings.results_published) byDate = 3;
+  return Math.min(3, Math.max(settings.current_stage ?? 0, byDate));
+}
+
+/** Renders "IEEE INNOVATE 2K26" with the middle word highlighted. */
 export function EventTitle({ title, highlightClassName = "text-flame" }: { title: string; highlightClassName?: string }) {
   const parts = title.trim().split(/\s+/);
   if (parts.length < 3) return <>{title}</>;
@@ -80,8 +100,8 @@ export function HeroSection({ settings, registration, rounds, domainCount = 0 }:
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg 2xl:max-w-3xl 2xl:text-xl">{settings.event_description}</p>
           <dl className="mt-7 grid gap-3 text-sm sm:flex sm:flex-wrap">
             {[
-              { icon: CalendarDays, label: "Event date", value: settings.event_date ? formatDate(settings.event_date) : "To be announced" },
-              { icon: MapPin, label: "Venue", value: settings.venue || "To be announced" },
+              { icon: CalendarDays, label: "Round 1 · Registration", value: rangeOrTba(settings.registration_opens_at, settings.registration_closes_at) },
+              { icon: Building2, label: "Grand Finale · Offline", value: settings.event_date ? formatDate(settings.event_date) : "To be announced" },
               { icon: Users, label: "Format", value: `Teams of 2–4 · ${rounds.length || 3} rounds${domainCount ? ` · ${domainCount} domains` : ""}` },
             ].map((item) => (
               <div key={item.label} className="flex items-center gap-3 rounded-2xl border border-line bg-white/85 px-4 py-3 shadow-sm backdrop-blur">
@@ -102,16 +122,20 @@ export function HeroSection({ settings, registration, rounds, domainCount = 0 }:
               <li key={name} className="inline-flex items-center gap-2"><span className="size-1.5 rounded-full bg-electric" aria-hidden />{name}</li>
             ))}
           </ul>
-          {showCountdown ? <div className="mt-8"><Countdown target={settings.event_date!} label="Event begins in" /></div> : null}
         </Reveal>
-        <Reveal delay={0.15}>
+        <Reveal delay={0.15} className="space-y-4">
           <CompetitionTrack
             dark={false}
             vertical
             className="border-white/70 bg-white/80 shadow-[0_30px_80px_-30px_rgb(10_31_68/0.45)] backdrop-blur-xl"
             stages={buildTrack(settings, rounds)}
-            current={settings.current_stage ?? 0}
+            current={effectiveStage(settings, rounds)}
           />
+          {showCountdown ? (
+            <div className="rounded-3xl border border-white/70 bg-white/80 p-5 shadow-[0_30px_80px_-30px_rgb(10_31_68/0.45)] backdrop-blur-xl">
+              <Countdown tone="light" target={settings.event_date!} label="Grand Finale begins in" liveText="The Grand Finale is live!" />
+            </div>
+          ) : null}
         </Reveal>
       </div>
       <a href="#stats" className="mb-5 hidden flex-col items-center gap-1 self-center text-[11px] font-semibold tracking-[0.3em] text-slate-400 uppercase transition hover:text-electric lg:flex" aria-label="Scroll to competition highlights">
@@ -122,12 +146,12 @@ export function HeroSection({ settings, registration, rounds, domainCount = 0 }:
 }
 
 /** Key facts directly under the hero. */
-export function StatsStrip({ domainCount, roundCount }: { domainCount: number; roundCount: number }) {
+export function StatsStrip({ domainCount, roundCount, finaleDate }: { domainCount: number; roundCount: number; finaleDate?: string | null }) {
   const stats = [
     { icon: Layers, value: String(domainCount || 12), label: "Competition domains" },
-    { icon: Flag, value: String(roundCount || 3), label: "Rounds · Online → PPT → Offline" },
+    { icon: Flag, value: String(roundCount || 3), label: "Rounds · Registration → Second Round → Grand Finale" },
     { icon: Users, value: "2–4", label: "Innovators per team" },
-    { icon: Building2, value: "1", label: "Grand finale at Sanjivani University" },
+    { icon: Building2, value: finaleDate ? formatDate(finaleDate).replace(/\s\d{4}$/, "") : "1", label: finaleDate ? `Grand Finale (Offline) ${new Date(finaleDate).getUTCFullYear()} · Sanjivani University` : "Grand Finale at Sanjivani University" },
   ];
   return (
     <section id="stats" className="relative border-y border-line bg-white py-10 sm:py-12">
@@ -200,6 +224,7 @@ export function IntroSection({ settings, photo }: { settings: EventSettings; pho
 // Three rounds
 // ---------------------------------------------------------------------------
 const MODE_META = {
+  registration: { icon: BadgeCheck, badge: "Registration · online", tone: "from-emerald-400/20" },
   online: { icon: Globe2, badge: "Online", tone: "from-cyan/25" },
   submission: { icon: Presentation, badge: "PPT submission", tone: "from-electric/30" },
   offline: { icon: Building2, badge: "Offline · on campus", tone: "from-flame/25" },
@@ -209,12 +234,12 @@ export function RoundsSection({ rounds, currentStage }: { rounds: Round[]; curre
   const list = rounds.filter((r) => r.is_active).sort((a, b) => (a.round_no ?? a.sort_order) - (b.round_no ?? b.sort_order)).slice(0, 3);
   return (
     <Section dark id="rounds">
-      <SectionHeading dark eyebrow="Competition format" title={<>Three rounds. <span className="text-flame">One stage.</span></>} description="Every verified team progresses through an online round, a presentation submission and an offline finale at Sanjivani University." />
+      <SectionHeading dark eyebrow="Competition format" title={<>Three rounds. <span className="text-flame">One stage.</span></>} description="Register your team, compete in the second round with your project and presentation, and pitch live at the offline Grand Finale at Sanjivani University." />
       <div className="relative grid gap-5 md:grid-cols-3">
         {list.map((r, i) => {
           const meta = MODE_META[r.mode ?? "online"];
           const no = r.round_no ?? i + 1;
-          const state = currentStage > no ? "Completed" : currentStage === no ? "Live now" : "Upcoming";
+          const state = currentStage > no - 1 ? "Completed" : currentStage === no - 1 ? "Live now" : "Upcoming";
           return (
             <Reveal key={r.id} delay={i * 0.1}>
               <article className={cn("relative h-full overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b to-transparent p-6", meta.tone)}>
@@ -229,7 +254,7 @@ export function RoundsSection({ rounds, currentStage }: { rounds: Round[]; curre
                 <p className="mt-1 text-xs font-semibold tracking-wide text-flame uppercase">Round {no} · {meta.badge}</p>
                 {r.description ? <p className="mt-3 text-sm leading-relaxed text-slate-300">{r.description}</p> : null}
                 <dl className="mt-5 space-y-1.5 border-t border-white/10 pt-4 text-sm">
-                  <div className="flex justify-between gap-3"><dt className="text-slate-400">When</dt><dd className="text-right font-medium">{r.starts_at ? formatDateTime(r.starts_at) : "To be announced"}{r.ends_at ? ` – ${formatDateTime(r.ends_at)}` : ""}</dd></div>
+                  <div className="flex justify-between gap-3"><dt className="text-slate-400">When</dt><dd className="text-right font-medium">{formatRange(r.starts_at, r.ends_at)}</dd></div>
                   <div className="flex justify-between gap-3"><dt className="text-slate-400">Where</dt><dd className="text-right font-medium">{r.venue ?? "—"}</dd></div>
                 </dl>
               </article>
@@ -452,8 +477,7 @@ export function TimelineSection({ events, settings }: { events: TimelineEvent[];
                 </span>
                 <div className={cn("card-hover w-full rounded-2xl border bg-white p-5", isRound ? "border-flame/50" : "border-line")}>
                   <p className={cn("text-xs font-semibold tracking-wide uppercase", e.starts_at ? "text-electric" : "text-muted")}>
-                    {e.starts_at ? formatDateTime(e.starts_at) : "Date to be announced"}
-                    {e.ends_at ? ` – ${formatDateTime(e.ends_at)}` : ""}
+                    {e.starts_at ? (e.ends_at ? formatRange(e.starts_at, e.ends_at) : formatWhen(e.starts_at)) : "Date to be announced"}
                   </p>
                   <h3 className="mt-1 text-lg font-semibold text-ink">{e.title}</h3>
                   {e.description ? <p className="mt-1 text-sm text-muted">{e.description}</p> : null}

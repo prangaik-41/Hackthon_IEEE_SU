@@ -31,7 +31,7 @@ export function LogoCluster({
       {showTitle ? (
         <span className={cn("ml-1 hidden border-l pl-3 leading-tight min-[1680px]:block", light ? "border-line" : "border-white/15")}>
           <span className={cn("block font-display text-[15px] font-extrabold tracking-wide", light ? "text-ink" : "text-white")}>
-            IEEE <span className={light ? "text-blue-grad" : "text-flame"}>INNOVATE</span> 2026
+            IEEE <span className={light ? "text-blue-grad" : "text-flame"}>INNOVATE</span> 2K26
           </span>
           <span className={cn("block text-[10px] font-semibold tracking-[0.12em] uppercase", light ? "text-muted" : "text-slate-300")}>Section-Level Exhibition &amp; Pitch</span>
         </span>

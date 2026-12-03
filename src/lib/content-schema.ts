@@ -61,7 +61,7 @@ export const CONTENT_TABLES: Record<string, TableDef> = {
     fields: [
       { name: "name", label: "Name", type: "text", required: true },
       { name: "round_no", label: "Round number", type: "int", required: true },
-      { name: "mode", label: "Mode", type: "select", required: true, options: [{ value: "online", label: "Online" }, { value: "submission", label: "Submission (PPT)" }, { value: "offline", label: "Offline (on campus)" }] },
+      { name: "mode", label: "Mode", type: "select", required: true, options: [{ value: "registration", label: "Registration" }, { value: "online", label: "Online" }, { value: "submission", label: "Submission (PPT)" }, { value: "offline", label: "Offline (on campus)" }] },
       { name: "venue", label: "Venue / platform", type: "text" },
       { name: "sort_order", label: "Order", type: "int" },
       { name: "starts_at", label: "Starts (IST)", type: "datetime" },
