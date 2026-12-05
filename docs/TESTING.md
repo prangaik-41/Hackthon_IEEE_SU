@@ -39,7 +39,7 @@ approved public data.
 
 ## Manual end-to-end script (staging)
 Use up to five browser profiles (leader, one to three members, admin) plus a jury account:
-1. Leader signs up, verifies (link or OTP), creates the team with one to three member emails (teams have 2–4 innovators).
+1. Leader signs up, verifies by clicking the email link, signs in, creates the team with one to three member emails (teams have 2–4 innovators).
 2. Each member opens their invitation, signs up with the invited email, verifies, accepts.
 3. Everyone uploads an ID; the officer rejects one with a reason; that member re-uploads; officer approves.
 4. Leader submits registration; admin requests correction; leader resubmits; admin approves.

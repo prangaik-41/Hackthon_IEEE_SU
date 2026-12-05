@@ -31,7 +31,7 @@ prizes, eligibility claims or categories are invented.
 2. **Email provider:** enable *Confirm email*. Minimum password length 8.
 3. **Email templates:** paste `supabase/templates/confirmation.html` into *Confirm signup*,
    `recovery.html` into *Reset password* and `email_change.html` into *Change email address*. These send
-   both a link (`/auth/confirm?token_hash=…`) and a 6-digit code (used on `/verify-email`).
+   a verification link (`/auth/confirm?token_hash=…`); after clicking it the participant is sent to the sign-in page.
 4. **SMTP (recommended):** Project Settings → Auth → SMTP → use Resend SMTP (`smtp.resend.com`, port 465,
    user `resend`, password = Resend API key) so auth emails share your verified domain and avoid the
    default Supabase email rate limit.

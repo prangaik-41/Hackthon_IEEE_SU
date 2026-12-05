@@ -35,10 +35,29 @@ export async function GET(request: NextRequest) {
 
   if (tokenHash && type) {
     const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+    if (!error && (type === "signup" || type === "email")) {
+      // Email verified by link: send the participant to the sign-in page (link-only flow, no codes).
+      const { data } = await supabase.auth.getUser();
+      await supabase.auth.signOut();
+      const query = new URLSearchParams({ verified: "1" });
+      if (data.user?.email) query.set("email", data.user.email);
+      if (next !== "/dashboard") query.set("next", next);
+      return NextResponse.redirect(`${origin}/login?${query.toString()}`);
+    }
     if (!error) return NextResponse.redirect(`${origin}${type === "recovery" ? "/reset-password" : next}`);
   } else if (code) {
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(`${origin}${next}`);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    if (next === "/reset-password") {
+      if (!error) return NextResponse.redirect(`${origin}/reset-password`);
+    } else {
+      // Sign-up link: Supabase has already verified the address before redirecting here, even when the
+      // code cannot be exchanged on this device. Always continue to sign-in.
+      if (!error) await supabase.auth.signOut();
+      const query = new URLSearchParams({ verified: "1" });
+      if (data?.user?.email) query.set("email", data.user.email);
+      if (next !== "/dashboard") query.set("next", next);
+      return NextResponse.redirect(`${origin}/login?${query.toString()}`);
+    }
   }
   return NextResponse.redirect(`${origin}/login?error=link`);
 }

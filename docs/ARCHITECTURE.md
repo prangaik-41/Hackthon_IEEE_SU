@@ -122,7 +122,7 @@ size from storage metadata). Mismatches are deleted. Downloads go through `/api/
 `/announcements` · `/showcase` · `/showcase/[id]` · `/results` · `/verify` · `/verify/certificate?code=` ·
 `/verify/team/[code]` (QR target) · `/privacy` · `/terms` · `/register-team` (smart entry)
 
-**Auth:** `/login` · `/register` · `/verify-email` (OTP + resend) · `/forgot-password` · `/reset-password` ·
+**Auth:** `/login` · `/register` · `/verify-email` (link instructions + resend) · `/forgot-password` · `/reset-password` ·
 `/auth/confirm` · `/auth/signout` · `/invite/[token]` · `/invite/review/[id]`
 
 **Participant (`/dashboard`):** overview · `team` · `team/create` · `verification` · `project` ·

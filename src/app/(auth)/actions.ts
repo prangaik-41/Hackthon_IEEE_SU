@@ -10,6 +10,17 @@ import { safeNext, str } from "@/lib/utils";
 import { homeForRole } from "@/lib/auth";
 import type { ActionResult, AppRole } from "@/lib/types";
 
+/** /login URL carrying a notice, the email to pre-fill and the page to continue to after sign-in. */
+function loginUrl(params: { email: string; next?: string; registered?: string; unverified?: string }): string {
+  const query = new URLSearchParams();
+  if (params.registered) query.set("registered", params.registered);
+  if (params.unverified) query.set("unverified", params.unverified);
+  query.set("email", params.email);
+  const next = params.next ? safeNext(params.next) : "";
+  if (next && next !== "/dashboard") query.set("next", next);
+  return `/login?${query.toString()}`;
+}
+
 export async function signInAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
   if (!isSupabaseConfigured()) return { ok: false, error: NOT_CONFIGURED_MESSAGE };
   const parsed = z.object({ email: emailSchema, password: z.string().min(1, "Enter your password.") }).safeParse({
@@ -23,7 +34,7 @@ export async function signInAction(_: ActionResult | null, form: FormData): Prom
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) {
     if (/not confirmed/i.test(error.message)) {
-      redirect(`/verify-email?email=${encodeURIComponent(parsed.data.email)}&next=${encodeURIComponent(safeNext(str(form, "next")))}`);
+      redirect(loginUrl({ unverified: "1", email: parsed.data.email, next: str(form, "next") }));
     }
     return { ok: false, error: "Incorrect email or password." };
   }
@@ -69,21 +80,9 @@ export async function signUpAction(_: ActionResult | null, form: FormData): Prom
     if (/rate limit/i.test(error.message)) return { ok: false, error: "Too many emails sent. Please wait a few minutes." };
     return { ok: false, error: "We could not create the account. Please check your details and try again." };
   }
+  // Link-only verification: send the user straight to sign-in with a "check your email" notice.
   // The same response is shown whether or not the email already exists (prevents account enumeration).
-  redirect(`/verify-email?email=${encodeURIComponent(parsed.data.email)}&next=${encodeURIComponent(next)}&sent=1`);
-}
-
-export async function verifyOtpAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
-  if (!isSupabaseConfigured()) return { ok: false, error: NOT_CONFIGURED_MESSAGE };
-  const parsed = z.object({ email: emailSchema, token: z.string().trim().regex(/^\d{6,8}$/, "Enter the code from the email.") }).safeParse({
-    email: str(form, "email"), token: str(form, "token"),
-  });
-  if (!parsed.success) return { ok: false, error: firstIssue(parsed.error) };
-  if (!(await rateLimit("otp", 10, 600, parsed.data.email))) return { ok: false, error: "Too many attempts. Please wait and try again." };
-  const supabase = await createClient();
-  const { error } = await supabase.auth.verifyOtp({ email: parsed.data.email, token: parsed.data.token, type: "email" });
-  if (error) return { ok: false, error: "The code is invalid or has expired. Request a new one." };
-  redirect(safeNext(str(form, "next")));
+  redirect(loginUrl({ registered: "1", email: parsed.data.email, next }));
 }
 
 export async function resendVerificationAction(_: ActionResult | null, form: FormData): Promise<ActionResult> {
