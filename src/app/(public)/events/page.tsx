@@ -2,7 +2,6 @@ import Image from "next/image";
 import { CalendarDays, MapPin, Mic2, Sparkles } from "lucide-react";
 import { PageHero, Section } from "@/components/site/section";
 import { Reveal } from "@/components/site/motion";
-import { PhotoMarquee } from "@/components/site/photo-marquee";
 import { LinkedInIcon, InstagramIcon } from "@/components/brand-icons";
 import { buttonClass } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/misc";
@@ -15,7 +14,7 @@ export default async function EventsPage() {
   const social = settings.social_links ?? {};
   return (
     <>
-      <PageHero eyebrow="IEEE Student Branch · Sanjivani University" title="Previous events" description="Expert talks, competitions, club launches and celebrations organized by the IEEE Student Branch, Sanjivani University." image={events[0]?.cover_image ?? undefined}>
+      <PageHero eyebrow="IEEE Student Branch · Sanjivani University" title="Previous events" description="Expert talks, competitions, club launches and celebrations organized by the IEEE Student Branch, Sanjivani University.">
         <div className="mt-6 flex flex-wrap gap-2">
           {social.linkedin ? <a href={social.linkedin} target="_blank" rel="noopener noreferrer" className={buttonClass("light", "sm")}><LinkedInIcon className="size-4" /> LinkedIn</a> : null}
           {social.instagram ? <a href={social.instagram} target="_blank" rel="noopener noreferrer" className={buttonClass("light", "sm")}><InstagramIcon className="size-4" /> Instagram</a> : null}
@@ -27,12 +26,10 @@ export default async function EventsPage() {
             {events.map((e, i) => (
               <Reveal key={e.id}>
                 <article id={e.slug} className="grid overflow-hidden rounded-3xl border border-line bg-white shadow-sm lg:grid-cols-2">
-                  <div className={`grid gap-1 bg-navy-950 p-1 ${e.gallery.length > 1 ? "grid-cols-2" : ""} ${i % 2 ? "lg:order-2" : ""}`}>
-                    {e.gallery.slice(0, 4).map((src, j) => (
-                      <a key={src} href={src} target="_blank" rel="noopener noreferrer" className={`relative block overflow-hidden ${e.gallery.length === 3 && j === 0 ? "col-span-2" : ""} ${e.gallery.length > 1 ? "aspect-[4/3]" : "aspect-[4/3] lg:aspect-auto lg:min-h-full"}`}>
-                        <Image src={src} alt={`${e.title} — photo ${j + 1}`} fill sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover transition duration-500 hover:scale-105" />
-                      </a>
-                    ))}
+                  <div className={`relative aspect-[16/10] overflow-hidden bg-navy-950 lg:aspect-auto lg:min-h-72 ${i % 2 ? "lg:order-2" : ""}`}>
+                    {e.cover_image ?? e.gallery[0] ? (
+                      <Image src={(e.cover_image ?? e.gallery[0])!} alt={`${e.title} — IEEE SB Sanjivani University`} fill quality={65} sizes="(max-width: 1024px) 100vw, 45vw" className="object-cover" />
+                    ) : null}
                   </div>
                   <div className="p-6 sm:p-8">
                     <div className="flex flex-wrap gap-2">
@@ -52,7 +49,7 @@ export default async function EventsPage() {
                     ) : null}
                     {e.guests ? <p className="mt-4 flex gap-2 text-sm text-muted"><Mic2 className="mt-0.5 size-4 shrink-0 text-electric" /><span>{e.guests}</span></p> : null}
                     {e.source_url ? (
-                      <a href={e.source_url} target="_blank" rel="noopener noreferrer" className={buttonClass("outline", "sm", "mt-6")}><LinkedInIcon className="size-4 text-[#0a66c2]" /> View the original post</a>
+                      <a href={e.source_url} target="_blank" rel="noopener noreferrer" className={buttonClass("outline", "sm", "mt-6")}><LinkedInIcon className="size-4 text-[#0a66c2]" /> More photos on LinkedIn</a>
                     ) : null}
                   </div>
                 </article>
@@ -61,9 +58,7 @@ export default async function EventsPage() {
           </div>
         )}
       </Section>
-      <section className="bg-navy-950 py-14">
-        <PhotoMarquee photos={events.flatMap((e) => e.gallery.map((src) => ({ src, alt: e.title })))} />
-      </section>
+
     </>
   );
 }

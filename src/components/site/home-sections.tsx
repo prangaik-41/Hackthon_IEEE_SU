@@ -9,8 +9,6 @@ import { Reveal } from "./motion";
 import { Countdown } from "./countdown";
 import { HeroGlobe } from "./hero-globe";
 import { CompetitionTrack, type TrackStage } from "./competition-track";
-import { EventsCarousel } from "./events-carousel";
-import { PhotoMarquee } from "./photo-marquee";
 import { DynamicIcon } from "@/components/icon";
 import { LinkedInIcon, InstagramIcon } from "@/components/brand-icons";
 import { buttonClass } from "@/components/ui/button";
@@ -278,11 +276,11 @@ export function RoundsSection({ rounds, currentStage }: { rounds: Round[]; curre
 export function PastEventsSection({ events, social }: { events: PastEvent[]; social: Record<string, string> }) {
   if (!events.length) return null;
   const featured = events.filter((e) => e.is_featured);
-  const photos = events.flatMap((e) => e.gallery.map((src) => ({ src, alt: e.title })));
+  // A light overview: three recent events with one small cover image each (full details on /events).
+  const list = (featured.length >= 3 ? featured : events).slice(0, 3);
   return (
     <section id="events" className="relative overflow-hidden bg-navy-950 py-20 text-white sm:py-24">
       <div className="bg-diamond pointer-events-none absolute inset-0" aria-hidden />
-      <div className="pointer-events-none absolute -top-40 -right-40 size-[520px] rounded-full bg-flame/10 blur-[120px]" aria-hidden />
       <div className="relative site-container">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
           <SectionHeading dark eyebrow="IEEE SB Sanjivani University" title={<>Our previous <span className="text-flame">events</span></>} description="Talks, competitions and celebrations organized by the IEEE Student Branch — the community behind this competition." />
@@ -291,10 +289,26 @@ export function PastEventsSection({ events, social }: { events: PastEvent[]; soc
             {social.linkedin ? <a href={social.linkedin} target="_blank" rel="noopener noreferrer" className={buttonClass("light", "sm")}><LinkedInIcon className="size-4" /> LinkedIn</a> : null}
           </div>
         </div>
-        <EventsCarousel events={featured.length >= 3 ? featured : events} />
-      </div>
-      <div className="relative mt-14">
-        <PhotoMarquee photos={photos} />
+        <div className="grid gap-5 md:grid-cols-3">
+          {list.map((e, i) => (
+            <Reveal key={e.id} delay={i * 0.06}>
+              <Link href={`/events#${e.slug}`} className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-midnight transition hover:border-flame/50">
+                <div className="relative aspect-[16/9] overflow-hidden bg-navy">
+                  {e.cover_image ? (
+                    <Image src={e.cover_image} alt={`${e.title} — IEEE SB Sanjivani University`} fill quality={60} sizes="(max-width: 768px) 100vw, 33vw" className="object-cover transition duration-500 group-hover:scale-105" />
+                  ) : null}
+                  {e.category ? <span className="absolute top-3 left-3 rounded-full bg-flame px-3 py-1 text-[11px] font-bold tracking-wide text-navy-950 uppercase">{e.category}</span> : null}
+                </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <p className="flex items-center gap-1.5 text-xs text-slate-400"><CalendarDays className="size-3.5 text-flame" />{e.date_label}</p>
+                  <h3 className="mt-2 font-display text-lg font-bold text-white">{e.title}</h3>
+                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-300">{e.summary}</p>
+                  <span className="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-semibold text-flame">Event details <ArrowRight className="size-4" /></span>
+                </div>
+              </Link>
+            </Reveal>
+          ))}
+        </div>
       </div>
     </section>
   );
