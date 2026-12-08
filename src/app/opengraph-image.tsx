@@ -18,9 +18,9 @@ export default async function OpenGraphImage() {
     logo("su-logo.png"), logo("ieee-r10-sac.png"), logo("ieee-sb.png"), logo("ieee-sdg-club.png"),
   ]);
   const rounds = [
-    ["Round 1 · Registration", "4 – 18 Dec 2026"],
-    ["Round 2 · Second Round", "18 – 22 Dec 2026"],
-    ["Round 3 · Grand Finale (Offline)", "27 Dec 2026"],
+    ["Registration", "9 – 20 Dec 2026"],
+    ["Second Round", "20 – 27 Dec 2026"],
+    ["Grand Finale (Offline)", "3 Jan 2027"],
   ];
   return new ImageResponse(
     (
@@ -49,7 +49,7 @@ export default async function OpenGraphImage() {
         </div>
         <div style={{ display: "flex", marginTop: "auto", justifyContent: "space-between", alignItems: "center", fontSize: 24 }}>
           <span style={{ color: "#334a6e" }}>IEEE Student Branch · Sanjivani University · IEEE Region 10</span>
-          <span style={{ background: "#1565d8", color: "#fff", borderRadius: 999, padding: "10px 26px", fontWeight: 700 }}>Registrations open</span>
+          <span style={{ background: "#1565d8", color: "#fff", borderRadius: 999, padding: "10px 26px", fontWeight: 700 }}>Register now</span>
         </div>
       </div>
     ),
