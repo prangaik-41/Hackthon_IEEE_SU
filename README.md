@@ -18,7 +18,7 @@ shortlisting, public results, certificates with public verification, notificatio
 | Area | What is implemented |
 |---|---|
 | Theme | “Sanjivani × IEEE — Ignite Innovation”: Sanjivani navy, IEEE blue and the Sanjivani torch-flame orange, Sora + Inter, IEEE-diamond pattern; all three official logos together in the top-left |
-| Schedule (IEEE INNOVATE 2K26) | Round 1 Registration **9 – 20 Dec 2026** → Round 2 Second Round **20 – 27 Dec 2026** → Round 3 **Grand Finale (Offline) 3 Jan 2027** at Sanjivani University; the homepage track and countdown advance automatically by date |
+| Schedule (IEEE INNOVATE 2K27) | Round 1 Registration **9 – 20 Dec 2026** → Round 2 Second Round **20 – 27 Dec 2026** → Round 3 **Grand Finale (Offline) 3 Jan 2027** at Sanjivani University; the homepage track and countdown advance automatically by date |
 | Registration fee | One UPI payment per team — **₹349** if the Team Leader is an IEEE student member (membership no. required), **₹399** otherwise; QR / UPI link, UTR + screenshot upload, verified on *Admin → Payments*; required before team registration; all values editable in *Event settings* |
 | Competition format | Three rounds — **Round 1 Online → Round 2 PPT Submission → Round 3 Offline** — with a homepage progress line driven by *Admin → Event settings → Current competition stage* |
 | Previous events | Auto-sliding events carousel, sliding photo strip and `/events` page, seeded with 7 events and photos from the branch’s public LinkedIn page; editable in *Admin → Previous Events*; LinkedIn & Instagram linked site-wide |

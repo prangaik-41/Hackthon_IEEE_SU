@@ -3,7 +3,7 @@ import type { Category, Criterion, EventSettings, ProcessStep, Round, TimelineEv
 /** Fallback used only when the database is unreachable or not yet configured. */
 export const DEFAULT_SETTINGS: EventSettings = {
   id: 1,
-  event_title: "IEEE INNOVATE 2K26",
+  event_title: "IEEE INNOVATE 2K27",
   event_subtitle: "Section-Level Project Exhibition & Innovation Pitch",
   tagline: "From Ideas to Engineering Impact.",
   event_description:
@@ -57,7 +57,7 @@ export const DEFAULT_SETTINGS: EventSettings = {
   fee_ieee_member: 349,
   fee_non_member: 399,
   upi_id: "pranav.ctrl@oksbi",
-  upi_payee_name: "IEEE INNOVATE 2K26",
+  upi_payee_name: "IEEE INNOVATE 2K27",
   payment_instructions: null,
   student_contacts: [
     {

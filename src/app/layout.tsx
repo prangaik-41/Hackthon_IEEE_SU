@@ -10,20 +10,20 @@ const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap"
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: {
-    default: "IEEE INNOVATE 2K26 | Section-Level Project Exhibition & Innovation Pitch | IEEE SB Sanjivani University",
-    template: "%s | IEEE INNOVATE 2K26",
+    default: "IEEE INNOVATE 2K27 | Section-Level Project Exhibition & Innovation Pitch | IEEE SB Sanjivani University",
+    template: "%s | IEEE INNOVATE 2K27",
   },
   description:
-    "Official platform of IEEE INNOVATE 2K26 — Section-Level Project Exhibition & Innovation Pitch, organized by the IEEE Student Branch, Sanjivani University under IEEE Region 10.",
+    "Official platform of IEEE INNOVATE 2K27 — Section-Level Project Exhibition & Innovation Pitch, organized by the IEEE Student Branch, Sanjivani University under IEEE Region 10.",
   openGraph: {
-    title: "IEEE INNOVATE 2K26 — Section-Level Project Exhibition & Innovation Pitch",
+    title: "IEEE INNOVATE 2K27 — Section-Level Project Exhibition & Innovation Pitch",
     description: "Registration 9–20 Dec 2026 · Second Round 20–27 Dec 2026 · Grand Finale (Offline) 3 Jan 2027 at Sanjivani University.",
     type: "website",
-    siteName: "IEEE INNOVATE 2K26",
+    siteName: "IEEE INNOVATE 2K27",
     locale: "en_IN",
   },
-  twitter: { card: "summary_large_image", title: "IEEE INNOVATE 2K26", description: "Section-Level Project Exhibition & Innovation Pitch — Sanjivani University. Registrations open." },
-  keywords: ["IEEE INNOVATE 2K26", "IEEE Student Branch Sanjivani University", "project exhibition", "innovation pitch", "IEEE Region 10", "Kopargaon"],
+  twitter: { card: "summary_large_image", title: "IEEE INNOVATE 2K27", description: "Section-Level Project Exhibition & Innovation Pitch — Sanjivani University. Registrations open." },
+  keywords: ["IEEE INNOVATE 2K27", "IEEE Student Branch Sanjivani University", "project exhibition", "innovation pitch", "IEEE Region 10", "Kopargaon"],
 };
 
 // Every page reads live, admin-configurable data and the user session.

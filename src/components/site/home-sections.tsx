@@ -54,7 +54,7 @@ export function effectiveStage(settings: EventSettings, rounds: Round[]): number
   return Math.min(3, Math.max(settings.current_stage ?? 0, byDate));
 }
 
-/** Renders "IEEE INNOVATE 2K26" with the middle word highlighted. */
+/** Renders "IEEE INNOVATE 2K27" with the middle word highlighted. */
 export function EventTitle({ title, highlightClassName = "text-flame" }: { title: string; highlightClassName?: string }) {
   const parts = title.trim().split(/\s+/);
   if (parts.length < 3) return <>{title}</>;

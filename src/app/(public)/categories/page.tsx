@@ -8,7 +8,7 @@ export default async function CategoriesPage() {
   const categories = await getCategories();
   return (
     <>
-      <PageHero eyebrow="Domains" title="Competition domains" description="Twelve problem domains for IEEE INNOVATE 2K26 — eligibility, project requirements, submission requirements and evaluation focus for each domain." />
+      <PageHero eyebrow="Domains" title="Competition domains" description="Twelve problem domains for IEEE INNOVATE 2K27 — eligibility, project requirements, submission requirements and evaluation focus for each domain." />
       <CategoriesSection categories={categories} detailed />
     </>
   );

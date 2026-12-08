@@ -536,7 +536,7 @@ async function main() {
     await asUser(superAdmin, "update public.event_settings set payment_required = false where id = 1");
   });
 
-  await test("IEEE INNOVATE 2K26 schedule: Registration 9–20 Dec 2026 → Second Round 20–27 Dec → Grand Finale offline 3 Jan 2027", async () => {
+  await test("IEEE INNOVATE 2K27 schedule: Registration 9–20 Dec 2026 → Second Round 20–27 Dec → Grand Finale offline 3 Jan 2027", async () => {
     const r = await asUser("anon", "select round_no, mode, to_char(starts_at at time zone 'Asia/Kolkata', 'YYYY-MM-DD') s, to_char(ends_at at time zone 'Asia/Kolkata', 'YYYY-MM-DD') e from public.competition_rounds where is_active order by sort_order");
     assert(
       r.rows.map((x) => `${x.round_no}:${x.mode}:${x.s}:${x.e}`).join(",") === "1:registration:2026-12-09:2026-12-20,2:submission:2026-12-20:2026-12-27,3:offline:2027-01-03:null",
@@ -552,7 +552,7 @@ async function main() {
     const contacts = await asUser("anon", "select jsonb_array_length(student_contacts) n, student_contacts->0->>'name' first from public.event_settings");
     assert(contacts.rows[0].n === 5 && contacts.rows[0].first === "Sakshi Rothe", JSON.stringify(contacts.rows[0]));
     const brand = await asUser("anon", "select event_title, event_subtitle from public.event_settings");
-    assert(brand.rows[0].event_title === "IEEE INNOVATE 2K26" && brand.rows[0].event_subtitle.startsWith("Section-Level"), JSON.stringify(brand.rows[0]));
+    assert(brand.rows[0].event_title === "IEEE INNOVATE 2K27" && brand.rows[0].event_subtitle.startsWith("Section-Level"), JSON.stringify(brand.rows[0]));
     const domains = await asUser("anon", "select count(*)::int n from public.competition_categories where is_active and slug in ('agriculture-agritech','open-innovation','water-resource-management')");
     const allDomains = await asUser("anon", "select count(*)::int n from public.competition_categories where is_active and slug <> 'smart-systems'");
     assert(domains.rows[0].n === 3 && allDomains.rows[0].n === 12, `domains ${allDomains.rows[0].n}`);

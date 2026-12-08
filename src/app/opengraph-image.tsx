@@ -4,7 +4,7 @@ import { ImageResponse } from "next/og";
 
 // Share preview for WhatsApp, LinkedIn, Instagram and other link previews.
 export const runtime = "nodejs";
-export const alt = "IEEE INNOVATE 2K26 — Section-Level Project Exhibition & Innovation Pitch, Sanjivani University";
+export const alt = "IEEE INNOVATE 2K27 — Section-Level Project Exhibition & Innovation Pitch, Sanjivani University";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -34,7 +34,7 @@ export default async function OpenGraphImage() {
         <div style={{ display: "flex", marginTop: 44, fontSize: 92, fontWeight: 800, letterSpacing: -2 }}>
           <span>IEEE&nbsp;</span>
           <span style={{ color: "#1565d8" }}>INNOVATE</span>
-          <span>&nbsp;2K26</span>
+          <span>&nbsp;2K27</span>
         </div>
         <div style={{ display: "flex", fontSize: 30, fontWeight: 700, letterSpacing: 2, color: "#334a6e", textTransform: "uppercase" }}>
           Section-Level Project Exhibition &amp; Innovation Pitch

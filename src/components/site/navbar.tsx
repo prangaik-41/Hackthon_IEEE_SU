@@ -44,7 +44,7 @@ export function Navbar({ dashboardHref, ticker = [] }: { dashboardHref: string |
     <header className="fixed inset-x-0 top-0 z-50">
       <div className={cn("border-b bg-white/95 backdrop-blur-xl transition-shadow duration-300", scrolled || open ? "border-line shadow-[0_8px_30px_-18px_rgb(10_31_68/0.35)]" : "border-transparent")}>
         <nav aria-label="Main" className="site-container flex h-16 items-center justify-between gap-4 lg:h-[72px]">
-          <Link href="/" aria-label="IEEE INNOVATE 2K26 — home" className="shrink-0">
+          <Link href="/" aria-label="IEEE INNOVATE 2K27 — home" className="shrink-0">
             <LogoCluster tone="light" />
           </Link>
           <ul className="hidden min-w-0 items-center gap-0.5 xl:flex 2xl:gap-1.5">
