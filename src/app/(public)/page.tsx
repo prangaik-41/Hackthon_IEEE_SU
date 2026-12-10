@@ -1,3 +1,4 @@
+import { LeadershipSection } from "@/components/site/leadership-section";
 import {
   AnnouncementsStrip, CategoriesSection, CriteriaSection, CtaSection, FaqSection, HeroSection, HighlightsSection,
   IntroSection, PastEventsSection, ProcessSection, RoundsSection, StatsStrip, TimelineSection, effectiveStage,
@@ -23,6 +24,7 @@ export default async function HomePage() {
       <CategoriesSection categories={categories} />
       <HighlightsSection settings={settings} />
       <PastEventsSection events={events} social={social} />
+      <LeadershipSection />
       <ProcessSection steps={steps} />
       <TimelineSection events={timeline} settings={settings} />
       <CriteriaSection criteria={criteria} />

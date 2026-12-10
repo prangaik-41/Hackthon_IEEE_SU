@@ -16,7 +16,7 @@ const SOCIAL: Record<string, { label: string; Icon: React.ComponentType<{ classN
 
 /** Before / during the competition. */
 const COMPETITION_LINKS: [string, string][] = [
-  ["/about", "About the Competition"],
+  ["/about", "About the Competition"], ["/about#leadership", "Leadership & Vision"],
   ["/competition", "Competition Format & Rounds"],
   ["/categories", "Competition Domains"],
   ["/timeline", "Timeline & Key Dates"],
