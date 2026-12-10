@@ -39,10 +39,10 @@ export async function GET(request: NextRequest) {
       // Email verified by link: send the participant to the sign-in page (link-only flow, no codes).
       const { data } = await supabase.auth.getUser();
       await supabase.auth.signOut();
-      const query = new URLSearchParams({ verified: "1" });
+      const query = new URLSearchParams();
       if (data.user?.email) query.set("email", data.user.email);
       if (next !== "/dashboard") query.set("next", next);
-      return NextResponse.redirect(`${origin}/login?${query.toString()}`);
+      return NextResponse.redirect(`${origin}/email-verified?${query.toString()}`);
     }
     if (!error) return NextResponse.redirect(`${origin}${type === "recovery" ? "/reset-password" : next}`);
   } else if (code) {
@@ -53,10 +53,10 @@ export async function GET(request: NextRequest) {
       // Sign-up link: Supabase has already verified the address before redirecting here, even when the
       // code cannot be exchanged on this device. Always continue to sign-in.
       if (!error) await supabase.auth.signOut();
-      const query = new URLSearchParams({ verified: "1" });
+      const query = new URLSearchParams();
       if (data?.user?.email) query.set("email", data.user.email);
       if (next !== "/dashboard") query.set("next", next);
-      return NextResponse.redirect(`${origin}/login?${query.toString()}`);
+      return NextResponse.redirect(`${origin}/email-verified?${query.toString()}`);
     }
   }
   return NextResponse.redirect(`${origin}/login?error=link`);

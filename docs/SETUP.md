@@ -31,7 +31,7 @@ prizes, eligibility claims or categories are invented.
 2. **Email provider:** enable *Confirm email*. Minimum password length 8.
 3. **Email templates:** paste `supabase/templates/confirmation.html` into *Confirm signup*,
    `recovery.html` into *Reset password* and `email_change.html` into *Change email address*. These send
-   a verification link (`/auth/confirm?token_hash=…`); after clicking it the participant is sent to the sign-in page.
+   a verification link to `https://ieee-project-exhibition.vercel.app/auth/confirm?token_hash=…` (the live address is written into the templates, so links never point to localhost); after clicking it the participant sees "You have been verified" and is taken to the sign-in page. Also set Authentication → URL Configuration → Site URL to the live address.
 4. **SMTP (recommended):** Project Settings → Auth → SMTP → use Resend SMTP (`smtp.resend.com`, port 465,
    user `resend`, password = Resend API key) so auth emails share your verified domain and avoid the
    default Supabase email rate limit.
